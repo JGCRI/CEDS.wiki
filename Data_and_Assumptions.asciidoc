@@ -5,7 +5,7 @@
 
 toc::[]
 
-_Updated versions of this document will be available on the wiki section of the CEDS github page after the fall 2017 public release of the data system. See project website for location._
+_Updated versions of this document will be available on the wiki section of the CEDS github page after the fall 2017 public release of the data system at https://github.com/JGCRI/CEDS/._
 
 == Introduction
 The Community Emissions Data System (CEDS) uses a variety of data, from population and energy statistics to emissions inventories and a variety of auxiliary data. The journal paper (Hoesly et al. 2017) provides a general overview of the methodologies and data sources used. This document provides additional detail on methods and assumptions used for production of the CEDS MIP6 historical emissions data release.
@@ -1273,11 +1273,14 @@ Speciation profiles by country and sector were extracted from the 0.5 degree RET
 Individual VOCs emission ratios for international shipping sector and oil tanker loading are provided by Eyring et al. 2005, Table 2.
 
 == Known Issues
+This list is up to date as of September 12, 2017 and the submission of the final GMD paper describing the CEDS system and the CMIP6 release data. New issues after this point will be listed using the issues tracking system on the CEDS gitHub repository at: https://github.com/JGCRI/CEDS/issues/.
+
 * Combustion emissions becomes zero in earlier years for several countries that have inconsistent temporal coverage in the IEA energy data. These include: Sint Maarten, Suriname, Cambodia, Mongolia, Palau, Botswana, Namibia, and Niger. Some of these instances, where alternative data sources are available, will be corrected in the next release.
 * Some of the countries in the IEA "other" aggregations (e.g. "Other Asia", "Other Africa", and "Other Non-OECD Americas") have spurious sector splits due to the simple methods used to assign fuel use to these countries (e.g. there is fuel use in the Afghanistan international shipping sector).
 * There are a few spurious small-magnitude process emissions (particularly in 2C_Metal-production) for smaller countries before 1900 that are artifacts of the extension process. These have negligible impacts on emission totals.
 * There are some spurious emission results for early years at the sectoral level in the current data base due to the the sectoral resolution of the data used to extend emissions back in time. For example, aircraft emissions are present back to 1851, even though actual aircraft emissions did not begin until the early 20th century. The magnitude of these emissions are small and will not materially impact climate model results.
 * The data for population are not complete for some colonized regions, where only the colonial population is included in totals at some points in time, resulting in underestimates. For example, population in Australia is tabulated as zero before 1781, and emissions are also, therefore, zero before this time. This incorrectly neglects the presence of aboriginal peoples. We would welcome submissions of improved data.
+* SO2 emissions in the western US are too high compared to US EPA state emissions data. This is a consequence of our use of EDGAR emissions grids which use global proxy databases that do not capture this aspect of USA sub-regional emissions. This will be corrected in future versions by use of state level emissions downscaling for the USA.
 * Due to an error, SO~2~ emissions in the US are overestimated from about 1961 to 1969. The overestimate averages 22% over this period. The previous and corrected time series is shown below. (CORRECTED: July 03, 2017 for inclusion in Fall 2017 update release.)
 
 .USA SO~2~ Emissions (previous vs corrected emissions (kt)
