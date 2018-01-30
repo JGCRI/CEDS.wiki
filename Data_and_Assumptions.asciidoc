@@ -261,9 +261,18 @@ Within CEDS we subtract total shipping fuel reported by IEA (domestic navigation
 
 In summary, where bunker fuel data exists in the IEA database this is left in place, and any difference between the total from all countries of shipping fuels in IEA and the exogenous global total developed above is place in the "global" region. Because the country fuel values have little geographical relevance (e.g., the fuel is consumed over some international route), international shipping emissions are summed and reported only at the global level.
 
+Note, therefore, that emissions in the CEDS sector 1A3dii_Domestic-navigation, are emissions calculated using global average emission factors, using country-specific data as reported to IEA. In many cases this may not be an accurate representation of total domestic shipping emissions, as has been found to be the case for Europe (Kuenen et al. 2014). Any difference is implicitly accounted for in the global emissions sector (1A3di_International-shipping).
+
 The difference between the bottom-up estimates and reported IEA data is smaller in recent years. To extend shipping fuel estimates to 2014 we keep the correction to the IEA totals constant.
 
 Shipping fuel shifts to coal in earlier years (see Smith et al. 2011). Before 1855, global and British shipping coal are interpolated from Fouquet and Pearson 1998 estimates, then extrapolated assuming zero 1750 shipping fuel.
+
+Note that, even if reported accurately, shipping fuel statistics contain an inherent ambiguity as fuel sales are classified as domestic or international depending on the next port of call of the vessel. Where the fuel is actually consumed (e.g., in international or domestic waters) is not clear without detailed analysis of shipping tracks.
+
+==== Interpreting Shipping Emissions Data
+Because of these inconsistencies in historical shipping fuel reports, and due to the inherent geographic ambiguity associated with shipping emissions, current CEDS data is not scaled to match either domestic or international shipping emissions that might be reported in individual country totals. 
+
+CEDS, therefore, estimates global emissions, and distributes these spatially using proxy data as described below. Specifically for shipping, note that emissions in the CEDS sector 1A3dii_Domestic-navigation are mapped to the grid within the EDGAR OTRN intermediate sector. This is most consistent with the EDGAR assumptions since EDGAR uses IEA energy data to estimate emissions, as does CEDS for this sector. All other shipping emissions in CEDS are included in the sector 1A3di_International-shipping, and are distributed using global shipping data proxies. There are likely, therefore, to be some inconsistencies whereby domestic shipping emissions have been mapped to the global grid. 
 
 == Emissions Inventories
 === CDIAC - Historical CO~2~ Emissions
@@ -1340,6 +1349,7 @@ This list is up to date as of September 12, 2017 and the submission of the final
 - Kaur, R., Wani, S. P., Singh, A. K., & Lal, K. (2012). Wastewater production, treatment and use in India. In National Report presented at the 2nd regional workshop on Safe Use of Wastewater in Agriculture. (Accessed June 2016) http://www.ais.unwater.org/ais/pluginfile.php/356/mod_page/content/111/CountryReport_India.pdf
 - Kholod, N., and Evans, M. (2015). “Circumpolar Best Practices: Policy and Financing Options for Black Carbon Emission Reductions from Diesel Sources”.
 - Klimont, Z., Kupiainen, K., Heyes, C., Purohit, P., Cofala, J., Rafaj, P., Borken-Kleefeld, J., and Schöpp, W.: Global anthropogenic emissions of particulate matter including black carbon, Atmos. Chem. Phys. Discuss., doi:10.5194/acp-2016-880, in review, 2016
+- Kuenen, J. J. P., Visschedijk, A. J. H., Jozwicka, M., and Denier van der Gon, H. A. C.: TNO-MACC_II emission inventory; a multi-year (2003–2009) consistent high-resolution European emission inventory for air quality modelling, Atmos. Chem. Phys., 14, 10963-10976, https://doi.org/10.5194/acp-14-10963-2014, 2014.
 - Kurokawa, J., Ohara, T., Morikawa, T., Hanayama, S., Janssens-Maenhout, G., Fukui, T., Kawashima, K. and Akimoto, H.: Emissions of air pollutants and greenhouse gases over Asian regions during 2000–2008: Regional Emission inventory in ASia (REAS) version 2, Atmospheric Chem. Phys., 13(21), 11019–11058, 2013a.
 - Kurokawa, J., Ohara, T., Morikawa, T., Hanayama, S., Janssens-Maenhout, G., Fukui, T., Kawashima, K. and Akimoto, H.: Emissions of air pollutants and greenhouse gases over Asian regions during 2000–2008: Regional Emission inventory in ASia (REAS) version 2, Atmospheric Chem. Phys., 13(21), 11019–11058, doi:REAS ver 3 preliminary version-20150112, 2013b.
 - Li, M., Zhang, Q., Kurokawa, J., Woo, J.-H., He, K., Lu, Z., Ohara, T., Song, Y., Streets, D. G., Carmichael, G. R., Cheng, Y., Hong, C., Huo, H., Jiang, X., Kang, S., Liu, F., Su, H. and Zheng, B.: MIX: a mosaic Asian anthropogenic emission inventory under the international collaboration framework of the MICS-Asia and HTAP, Atmospheric Chem. Phys., 17(2), 935–963, doi:10.5194/acp-17-935-2017, 2017.
