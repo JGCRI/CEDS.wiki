@@ -1240,34 +1240,34 @@ For each emission species and sector, the ratios between CEDS emissions and sum 
 
 ==== Backup Proxy Processing
 
-Gridded population from HYDE and GPW are pre-processed and used as CEDS gridding backup proxies. The original HYDE gridded population data are provided by PBL Netherlands Environmental Assessment Agency for 1750 to 1990 at 10 year intervals. These data are then processed and interpolated to yearly data and used as backup proxy in CEDS from 1750 to 1989. The original GPW gridded population data are provided by the Center for International Earth Science Information Network, Columbia University over 1990 to 2000 at 5 years intervals. There data are then processed and interpolated to yearly data and used in CEDS over 1990 to 2000. For years after 2000, gridded populations are duplicates of GPW 2000 gridded population.
+Gridded population from HYDE and GPW are pre-processed and used as CEDS gridding backup proxies. The original HYDE gridded population data are provided by PBL Netherlands Environmental Assessment Agency for 1750 to 1990 at 10 year intervals. These data are then processed and interpolated to yearly data and used as a backup proxy in CEDS from 1750 to 1989. The original GPW gridded population data are provided by the Center for International Earth Science Information Network, Columbia University over 1990 to 2000 at 5 years intervals. There data are then processed and interpolated to yearly data and used in CEDS over 1990 to 2000. For years after 2000, gridded populations are duplicates of GPW 2000 gridded population.
 
 === Seasonality Profile
 
-During the process of gridding, emissions are distributed over 12 months using spatially distributed ratios that reflect monthly emission variations by sector. The monthly fraction used in CEDS are from ECLIPSE project, http://eclipse.nilu.no/. and are currently constant in time. There is currently no seasonality profiles for the following sectors: Fuel Production and Transformation, Road Transportation, "Residential, Commercial, Other - Other", Solvents Production and Application, and Waste, so these are assumed to be constant across seasons. When applying seasonality profiles for emissions, the CEDS gridding system takes 'noleap' year assumption that assumes every grdding year to be 365 days long with 28 days in February.
+Annual emissions are distributed distributed over 12 months during the gridding process. This is done starting with global gridded seasonality profiles by sector from the sources indicated in the table below. This is done at the gridding stage so that differences in seasonality within a country are captured. The monthly fraction used in CEDS are largely from the ECLIPSE project, http://eclipse.nilu.no/. and are currently the same by sector for all years. There is currently no seasonality profiles for the following sectors: Fuel Production and Transformation, Road Transportation, "Residential, Commercial, Other - Other", Solvents Production and Application, and Waste, so these are assumed to be constant across seasons. When applying seasonality profiles for emissions, the CEDS gridding system takes 'noleap' year assumption that assumes every grdding year to be 365 days long with 28 days in February (which is also included in the netCDF metadata).
 
-The table below describes detailed use of seasonality profiles in CEDS.
+The table below describes the data sources used for seasonality profiles in CEDS.
 
-.CEDS seasonality profile use
+.CEDS seasonality profile data sources and assumptions
 [width="90%",frame="topbot",options="header"]
 |===
-|sector|Seasonality profile
-|AGR|monthly fraction from ECLIPSEv5_monthly_patterns; separate monthly fraction ( also from ECLIPSEv5_monthly_patterns) for NH~3~
-|ELEC|monthly fraction from ECLIPSEv5_monthly_patterns
-|FFFI|monthly fraction from ECLIPSEv5_monthly_patterns
-|ETRN|monthly fraction from ECLIPSEv5_monthly_patterns
-|INDC|monthly fraction from ECLIPSEv5_monthly_patterns
-|INPU|monthly fraction from ECLIPSEv5_monthly_patterns
-|NRTR|constant monthly fraction from ECLIPSEv5_monthly_patterns
-|RCORC|monthly fraction from ECLIPSEv5_monthly_patterns
-|RCOO|constant monthly fraction
-|ROAD|constant monthly fraction from ECLIPSEv5_monthly_patterns
-|SLV|constant monthly fraction
-|WST|constant monthly fraction
-|SHP|monthly fraction from EDGAR PEG_TNR_SHIP
-|FLR|monthly fraction from ECLIPSE_V5a_CLE_base_flaring
-|AIR|monthly fraction from RCP
-|TANK|-
+|Abbr|Intermediate Gridding Scctor|Seasonality profile Assumption
+|AGR|Agriculture|ECLIPSEv5 AGR; (species specific for NH~3~, also from ECLIPSEv5)
+|ELEC|Electricity and heat production|ECLIPSEv5 ENE
+|FFFI|Fossil Fuel Fires|ECLIPSEv5 ENE
+|ETRN|Fuel Production and Transformation|ECLIPSEv5 ENE
+|INDC|Industrial combustion|ECLIPSEv5 IND
+|INPU|Industrial process and product use|ECLIPSEv5 IND
+|NRTR|Non-road Transportation|ECLIPSEv5 TRA
+|RCORC|Residential, Commercial, Other|ECLIPSEv5 DOM
+|RCOO|Residential, Commercial, Other - Other|constant monthly fraction
+|ROAD|Road transportation|ECLIPSEv5 TRA
+|SLV|Solvents|constant monthly fraction
+|WST|Waste|constant monthly fraction
+|SHP|International Shipping|EDGAR PEG_TNR_SHIP
+|TANK|International Shipping - Tanker Loading|EDGAR PEG_TNR_SHIP
+|FLR|Oil and Gas Fugitive/Flaring|ECLIPSE_V5a_CLE_base_flaring
+|AIR|Aircraft|RCP
 |===
 
 === VOC Speciation
