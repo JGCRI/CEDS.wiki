@@ -123,7 +123,7 @@ The following table shows the activity drivers for non-combustion sectors:
 |2A1_Cement-production|population
 |2A2_Lime-production|population
 |2Ax_Other-minerals|population
-|2B_Chemical-industry
+|2B_Chemical-industry|CDIAC liquid fuels
 |2C_Metal-production|population
 |2D_Degreasing-Cleaning|CDIAC liquid fuels
 |2D_Paint-application|CDIAC liquid fuels
@@ -1006,7 +1006,7 @@ Other biomass includes biomass used in the following sectors:
 - 1A4c_Agriculture-forestry-fishing
 - 1A5_Other-unspecified
 
-Total biomass is 'other sectors' is linearly interpolated between the IEA energy statistics estimate in 1971 and 0 in 1850.
+Total biomass in 'other sectors' is linearly interpolated between the IEA energy statistics estimate in 1971 and 0 in 1850.
 SPEW estimates that little biomass use in these sectors in 1850.
 
 ==== Other
@@ -1165,7 +1165,7 @@ The table below provides the CEDS intermediate sectors and mappings to final sec
 
 === General Approach
 
-The CEDS emissions are gridded by country/region and sector. (In general the regions used in CEDS may be countries or other administrative regions, which are generally referred to below as "country" for simplicity). Country/region-sector emissions are distributed within each country using normalized spatial proxy data for each emission/country/region combination. After gridding at the country level spatially distributed emissions for all countries/regions are combined into global maps. 
+The CEDS emissions are gridded by country/region and sector. (In general the regions used in CEDS may be countries or other administrative regions, which are generally referred to below as "country" for simplicity). Country/region-sector emissions are distributed within each country using normalized spatial proxy data for each emission/country/region combination. After gridding at the country level spatially distributed emissions for all countries/regions are combined into global maps.
 
 The proxy data is pre-processed into one spatial grid per country. For grid cells that contain more than one country/region are weighted in proportion to the fraction of the area in that cell of the specific country. In this way we can allocate emissions at the country level by multiplying aggregate emissions by the weighted proxy distribution, and then simply spatially sum all the separate spatial distributions by country to obtain a global spatial grid.
 
@@ -1224,7 +1224,7 @@ The International Shipping sector uses ECLIPSE shipping grids as gridding proxy 
 
 ===== Proxy for International Shipping - Tanker Loading
 
-The proxy of International Shipping - Tanker Loading is extracted and interpolated using grid file S50_VOC_1x1_1yr_1996_VERITAS.dat. Same International Shipping - Tanker Loading proxy is used for all emission species for years from 1750 to 2015. 
+The proxy for International Shipping - Tanker Loading is extracted and interpolated using grid file S50_VOC_1x1_1yr_1996_VERITAS.dat (This data was used in Lamarque et al. 2010. We believe this data originated from Endresen et al. 2003). The same International Shipping - Tanker Loading proxy data is used for all emission species for years from 1750 to 2015.
 
 The magnitude of tanker loading evaporative emissions is taken from the IMO GHG study (2014) scaled by crude oil transport from UNCTAD until 1970, then by CDIAC total CO~2~ from petroleum before 1970.
 
@@ -1236,11 +1236,11 @@ For CO~2~, the CEDS gridding routine uses EDGAR v4.2 CO~2~ grids as the spatial 
 
 A check is made for each country to see if adequate primary proxy data is available for each emission species/country/region-sector-year combination. If a country’s/region’s spatial proxy is very small or zero for that year/sector (relative to other countries/regions), the backup proxy (generally population) will be used. In order to decide whether primary proxy is suitable or not for specific country/region-sector-year emissions been gridded, a proxy substitution check is performed during gridding process.
 
-For each emission species and sector, the ratios between CEDS emissions and sum of proxy values are calculated for each country from year 1750 to 2015. Then for each year, these ratios are sorted and marked as substitution needed if (1) the year is after 1964, and (2) the country's ratio for that species and sector is 1000 times greater than median value, and (3) the country's ratio is 3 times greater than the next smaller ratio (e.g. this is an outlier value). This isolates those instances where, for a particular sector/country/emission species, the proxy data is an outlier relative to other countries and is, therefore, not adequately representing emissions. In these cases the backup proxy should be used instead. For each sector/country/emission species combination that fails the proxy check, the backup proxy is used for all years.  
+For each emission species and sector, the ratios between CEDS emissions and sum of proxy values are calculated for each country from year 1750 to 2015. Then for each year, these ratios are sorted and marked as substitution needed if (1) the year is after 1964, and (2) the country's ratio for that species and sector is 1000 times greater than median value, and (3) the country's ratio is 3 times greater than the next smaller ratio (e.g. this is an outlier value). This isolates those instances where, for a particular sector/country/emission species, the proxy data is an outlier relative to other countries and is, therefore, not adequately representing emissions. In these cases the backup proxy should be used instead. For each sector/country/emission species combination that fails the proxy check, the backup proxy is used for all years.
 
 ==== Backup Proxy Processing
 
-Gridded population from HYDE and GPW are pre-processed and used as CEDS gridding backup proxies. The original HYDE gridded population data are provided by PBL Netherlands Environmental Assessment Agency for 1750 to 1990 at 10 year intervals. These data are then processed and interpolated to yearly data and used as a backup proxy in CEDS from 1750 to 1989. The original GPW gridded population data are provided by the Center for International Earth Science Information Network, Columbia University over 1990 to 2000 at 5 years intervals. There data are then processed and interpolated to yearly data and used in CEDS over 1990 to 2000. For years after 2000, gridded populations are duplicates of GPW 2000 gridded population.
+Gridded population from HYDE and GPW are pre-processed and used as CEDS gridding backup proxies. The original HYDE gridded population data are provided by PBL Netherlands Environmental Assessment Agency for 1750 to 1990 at 10 year intervals. These data are then processed and interpolated to yearly data and used as backup proxy in CEDS from 1750 to 1989. The original GPW gridded population data are provided by the Center for International Earth Science Information Network, Columbia University over 1990 to 2000 at 5 years intervals. There data are then processed and interpolated to yearly data and used in CEDS over 1990 to 2000. For years after 2000, gridded populations are duplicates of GPW 2000 gridded population.
 
 === Seasonality Profile
 
@@ -1312,7 +1312,7 @@ This list is up to date as of September 12, 2017 and the submission of the final
 * Please contact the authors if any additional anomalies are identified.
 
 === Issues Corrected in May 2017 gridded data release
-* The v2016-06-18 (pre-industrial) and v2016-07-26 (1851-2014) CMIP6 data releases contain a number of year-to-year inconsistencies in how emissions were mapped to a grid within some specific countries and sectors. This was caused by a logic error that caused population to be used to distribute emissions within a country rather than the sector-specific spatial distribution. (While there were some cases where this is desired, this occurred more often than it should have and not consistently over time). This did not impact emissions by sector and country - e.g. the sum of emissions within each country and gridding sector are equal to the published CEDS emission values, however the spatial distribution can be in-consistent within a country from year-to-year. This was corrected in new gridded data released as of May 2017. An analysis of the differences in the corrected and previously released gridded datasets can be found at google drive here: https://goo.gl/tGrc27. 
+* The v2016-06-18 (pre-industrial) and v2016-07-26 (1851-2014) CMIP6 data releases contain a number of year-to-year inconsistencies in how emissions were mapped to a grid within some specific countries and sectors. This was caused by a logic error that caused population to be used to distribute emissions within a country rather than the sector-specific spatial distribution. (While there were some cases where this is desired, this occurred more often than it should have and not consistently over time). This did not impact emissions by sector and country - e.g. the sum of emissions within each country and gridding sector are equal to the published CEDS emission values, however the spatial distribution can be in-consistent within a country from year-to-year. This was corrected in new gridded data released as of May 2017. An analysis of the differences in the corrected and previously released gridded datasets can be found at google drive here: https://goo.gl/tGrc27.
 * There are small discontinuities in 1850 between the CEDS CMIP6 preindustrial release (v2016-06-18) and the later  CEDS release (v2016-07-26) due to updates in the data system. These differences are 0.5% for all species (except NMVOC which reaches 1.5%) and will not have a signifiant impact on simulation results. This issue was corrected in the May 2017 gridded data release which is consistent across 1850.
 * A data processing error was discovered in the estimation of emissions seasonality for the CMIP6 gridded emissions data. This results in a slight distortion of emissions seasonality in the gridded emission files for some sectors and species (such as small increase in February fluxes over the correct calculation). A multiplicative correction grid was developed and is available on the project web site.  This issue was corrected in the May 2017 gridded data release.
 
