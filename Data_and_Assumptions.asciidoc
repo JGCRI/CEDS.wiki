@@ -336,7 +336,7 @@ Additionally, the following data points years were smoothed over:
 The difference between smoothed CDIAC liquid fuel emissions and original CDIAC liquid fuel emissions from 1908 -1946 represent up to 3% of total global CO~2~ emissions (originally reported by CDIAC) and 4-5% in 1947 and 1948.
 
 === Detailed Inventories
-These inventories provide emissions by fuel and sector (and for GAINS and SPEW fuel consumption, NEI provides CO~2~ for mobile sectors). This means that emission factors for combustion sources can be estimated using these data and used as default emission factors in CEDS.
+These inventories provide emissions by fuel and sector (and for GAINS and SPEW fuel consumption). This means that emission factors for combustion sources can be estimated using these data and used as default emission factors in CEDS.
 
 ==== GAINS
 As detailed in other sections, global emission factors from the GAINS model for the years 2000, 2005, 2010, and 2020 were used as default values, and also to extrapolate trends in emission factors for recent years beyond where emission factors were available. The dataset used here is the ECLIPSE_V5a "current legislation" (CLE) base case (Stohl et al., 2015, Klimont et al., 2016).
@@ -351,7 +351,7 @@ The Speciated Pollutant Emissions Wizard (SPEW) is a historical inventory of BC 
 The United States National Emissions Inventory (USNEI) (US EPA 2013) is only used to estimate base emission factors for NH~3~ The US EPA Emission Trends data at the Tier 1 level is used to calibrate emissions.
 
 === Multi Country Aggregate Inventories
-These inventory data are provided at the sector level (although REAS provides data by sector and fuel, we did not make use of this additional detail). These data, are used to calibrate (e.g. scale) the CEDS estimates during the time period over which these inventory data are available.
+These inventory data are provided at the sector level (although REAS provides data by sector and fuel, we did not make use of the additional fuel-level detail). These data, are used to calibrate (e.g. scale) the CEDS estimates during the time period over which these inventory data are available.
 
 ==== EDGAR
 The Emissions Database for Global Atmospheric Research (EDGAR) version 4.3 (EC-JRC/PBL 2016) gives independent emissions estimates (both aggregate and gridded) of anthropogenic air pollutants and greenhouse gasses from 1970 - 2010. EDGAR is used as the primary scaling inventory as well as gridding data proxies (detailed below).
@@ -367,7 +367,9 @@ Regional Emission inventory in ASia (REAS) give estimates for major air pollutan
 
 
 === Individual Country Inventories
-These are additional data for specific countries. These data are also used to calibrate (e.g. scale) the CEDS estimates during the time period over which these inventory data are available. Where data here overlaps in scope with the multi-country inventories above, the data below is given priority.
+These are additional data for specific countries. These data are also used to calibrate (e.g. scale) the CEDS estimates during the time period over which these inventory data are available. Where data here overlaps in scope with the multi-country inventories above, the data below is given priority. 
+
+Note that the CEDS total emissions data will be larger than the inventory data in cases where CEDS contains sectors not present in the specified inventory. In these cases, default estimates for those sectors are retained.
 
 ==== USA
 US EPA Tier 1 Trends (2015)
@@ -388,6 +390,10 @@ Australian Department of the Environment (2016)
 
 ==== China
 MEIC inventory (Li et al., 2017)
+
+Note that the power sector in MEIC is public sector electricity production. The aggregate CEDS ENE sector contains not only public power production, but also heat production, fugitive emissions from fossil fuel extraction, and other energy transformation such as coke production. Emissions at the detailed sector level were, however, scaled to match corresponding aggregations of MEIC sectors for the years MEIC is available.
+
+Note that CEDS totals are larger than MEIC due to the inclusion in CEDS of several sectors not included in MEIC. These additional sectors include SO2 from non-ferrous metal smelting,  agricultural NOx, and residential waste burning.
 
 ==== Korea
 South Korea National Institute of Environmental Research 2016
