@@ -1,0 +1,5 @@
+= CEDS Data Release Notes.
+
+=== Pre-release Version: June 7, 2019
+
+The current code and data in the repository is a pre-release version. 
