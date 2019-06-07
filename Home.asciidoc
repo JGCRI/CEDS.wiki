@@ -2,12 +2,16 @@
 
 == Introduction
 
-The CEDS project is building a data-driven, open source framework that will produce annually updated emission estimates for research and analysis.
+CEDS is a data-driven, open source framework that produces annual historical emission estimates for research and analysis.
+
+The https://github.com/JGCRI/CEDS[CEDS GitHub home page]  provides an overview and recent information. 
  
 
 == CEDS System Documentation
 
 https://github.com/JGCRI/CEDS/wiki/User_Guide[The CEDS User Guide] page provides information on using the CEDS data system, including some programing hints.
+
+https://github.com/JGCRI/CEDS/wiki/Release-Notes[The Release Notes] provides a brief summary of changes between major CEDS data system releases.
 
 == CEDS Data and Assumptions
 The https://github.com/JGCRI/CEDS/wiki/Data_and_Assumptions[Data and Assumptions] section documents data sources and assumptions.
