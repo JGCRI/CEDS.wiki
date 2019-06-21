@@ -16,9 +16,12 @@ To extend the system to run to a later year, the key input data file to change i
 Then update the parameters __BP_years__ and __end_year__ in the file:
       __/code/parameters/common_data.r__
 
-Note that the BP data must exert to the latest years specified here.
-
 Clean and re-run make. The emissions data should now extend to the latest year specified. The data are simply extrapolated, updating emission inventory data (and detailed IEA energy data) will produce a more accurate estimate for recent years.
+
+You may need to update BP mapping files if country names in the BP data have changed.
+
+Note that the BP data must extend to the latest year specified here. The BP energy statistics only provide consumption by total fuel for the larger countries. More accurate results will be obtained by also updating to the latest version of the IEA energy statistics as described below.
+
 
 ==== Adding A New Sector
 CEDS has two types of sectors (set in the file Master_Fuel_Sector_List.xlsx):
@@ -39,7 +42,7 @@ d. The aggregate sector: if appropriate, the aggregate sector name will be ident
 e. Figure_sector: this should be identical to an existing Figure_sector: this is the category in which your data will be displayed in CEDS graphical outputs
 2. CEDS/input/mappings/Master_Fuel_Sector_List.xlsx
   - Add a new row to the spreadsheet at the appropriate location in the “Sectors” sheet only. This row will contain 4 columns of data:
-a. The detailed sector name
+a. The working_sectors_v1 sector name
 b. The activity type
 c. Units of analysis
 d. Type: comb (combustion) or NC (non-combustion)
@@ -57,6 +60,8 @@ Steps to import the IEA energy data
  a. The first column is full name (spelled out).
  b. The second column is flow (as IEA abbreviation, because names are not unique otherwise. To change to abbreviation, click on the flow icon, then go to Dimensions -> Change label).
  c. The third column is fuel (spelled out).
+
+The necessary format is shown in the files: `OECD_E_Stat_Template.csv` and `NonOECD_E_Stat_template.csv`.
 
 (To export from the IEA beyond 20/20 data browser, drag the icon for country to the left to form a column and icon for time to the right to create a row with years. Then drag the icon for flows between the column for countries and data for the first year; it will add a column for flows. Then drag the icon for fuel between column for flows and data for the first year. This will result in a large table that contains all the data that can then be exported as a csv.)
 
@@ -76,13 +81,19 @@ However, if you are using a newer (or older) version of the IEA/OECD statistics,
 To replace the IEA data from 2012 edition to 2015 edition, change the parameter
 __IEA_years <- 1960:2010__  to __IEA_years <- 1960:2013__.
 
-The BP energy statistics is used to extend data to 2014. If you use the IEA data from 2015 edition, change the parameter __BP_years <- 2011:2014__ to __BP_years <- 2014__.
+The BP energy statistics are used to extend energy consumption and production data to the latest CEDS year. If you use the IEA data from 2015 edition, change the parameter __BP_years <- 2011:2014__ to __BP_years <- 2014__.
 
 - If there are new countries or new country names - the master country list will need to be updated
-__input\mappings\Master_Country_List.csv__.
+__input\mappings\Master_Country_List.csv__. To maintain capability with other versions of the IEA energy data, add lines rather than modifying existing lines. Countries can have multiple entries in this table.
 
 - If there are any new fuels these might need to be updated in the master fuel list
 __input\mappings\energy\IEA_product_fuel.csv__.
+
+- If fuels have changed names, this might require changes in other files. Please contact us for assistance. (We will be working to generalize this process.)
+
+===== Adding or updating the IEA Energy Statistics
+
+Similarly, the system also uses net energy content values from the IEA. These also must be exported, with the format provided in the files:  `NonOECD_Conversion_Factors_Full_template.csv`, `NonOECD_Conversion_Factors_template.csv`, `OECD_Conversion_Factors_Full_template.csv`, and `OECD_Conversion_Factors_template.csv`.
 
 === Process Emissions Driver Data
 
@@ -119,14 +130,19 @@ Data must be mapped to non combustion sectors (designated by input/mappings/Mast
 - Note when using GREP to select input files, that one cannot grep for "OC", for example, as this will also capture "NMVOC". You must use an appropriate wildcard match that distinguishes between "NMVOC" and "OC", and "CO" vs "CO2".
 
 ==== R Issues
-- If you encounter an error where a package is reported to not be available even though you installed is already, try installing without specifying a lib argument (e.g., install.packages( 'package-name' ) ) so that the package is installed in the default location. (Note that GUI's such as RStudio might sometimes install a package in the wrong place.)
-- When continually running code from individual R scripts, using the function logStart() (called in the "initialize" function at the beginning of every script) without logStop() (called at the end of every script) will keep the log files open. An R session can only handle so many open log files before the following error occurs:
+- If you encounter an error where a package is reported to not be available even though you installed is already, try installing without specifying a lib argument (e.g., `install.packages( 'package-name' ) )` so that the package is installed in the default location. (Note that GUI's such as RStudio might sometimes install a package in the wrong place.)
+- When continually running code from individual R scripts, using the function `logStart()` (called in the `initialize` function at the beginning of every script) without `logStop()` (called at the end of every script) will keep the log files open. An R session can only handle so many open log files before the following error occurs:
 
-Error in sink(paste(logpath, fn, ".log", sep = ""), split = T) :
-  sink stack is full
+  Error in sink(paste(logpath, fn, ".log", sep = ""), split = T) :
+    sink stack is full
++
+To resolve, clear the global environment manually or by restarting the R session.
+- Similar to the error above, having too many files open can create the following error:
 
-To resolve, restart the R session.
-
+  Error in textConnection("rval", "w", local = TRUE) :
+    all connections are in use
++
+To resolve, enter the command `closeAllConnections()` into the console.
 
 == How to Include Supplemental Combustion Energy Activity in CEDS
 
@@ -135,12 +151,26 @@ of ways. This section outlines how to include supplemental combustion activity d
 in a run of CEDS.
 
 === Formatting the Data
-Each dataset will require the addition of three files: a mapping file (.xlsx),
-an instructions file (.xlsx), and the dataset itself (.csv). These files are tied
-together by naming convention; for example, if my dataset is `MYDATA.csv`, my other
-two files *must* be titled `MYDATA-instructions.xlsx` and `MYDATA-mapping.xlsx`.
+Every supplemental dataset is required to be in a .csv format and must be
+accompanied by a corresponding instructions file. Additionally, a mapping (.xlsx)
+file is required for any dataset that is not already in the standard CEDS format.
 
-These three files must be saved to the folder `input/extension/user-defined-energy`.
+These files are tied together by their root filename, with the non-data files
+specified by an extension of `-instructions.csv` or `-mapping.xlsx`. All files
+must be saved to the folder `input/extension/user-defined-energy` in order to be
+included. For example, your `extension` directory might look like this:
+```
+input/
+├── extension/
+│   ├── user-defined-energy/
+│   │   ├── mydata.csv
+│   │   ├── mydata-instructions.csv
+│   │   ├── mydata-mapping.xlsx
+│   │   ├── USA_historical_coal.csv
+│   │   └── USA_historical_coal-instructions.csv
+... ...
+```
+
 If the files are formatted correctly, they need only be placed in this folder,
 and CEDS will automatically identify and process the data.
 
@@ -148,33 +178,39 @@ Below is a detailed guide to creating and formatting these files.
 
 ==== The Data File: [filename].csv
 
-The data file is expected in wide form.
-Column headers will give information on country, sector, and fuel
-depending on the level of specificity. The activity data itself should have year or
-https://github.com/JGCRI/CEDS/wiki/Style-Guide#quirks[Xyear] headers
-(e.g. "1950", "1951" OR "X1950", "X1951").
+The data file is expected in wide form. There must be exactly one column giving
+information on the country, and at least one column giving the fuel type (agg_fuel, CEDS_fuel, or both). Additionally, one or two columns are allowed for specifying sector depending on
+the level of specificity. The activity data itself should have year or
+Xyear headers (e.g. `1950`, `1951` or `X1950`, `X1951`).
 
-This format of data can be found across the CEDS system for reference.
+A dataframe in CEDS format with all allowed columns might look like this:
+[width="75%"]
+|=======
+|iso|agg_fuel|CEDS_fuel|agg_sector|CEDS_sector|X1970|...
+|deu|coal|coal_coke|1A1_Energy-transformation|1A1a_Electricity-public|1150.79|...
+|=======
+
 
 ==== The Mapping File: [filename]-mapping.xlsx
 
 Since CEDS operates under the principle of preserving raw input data when possible,
-your input dataset will likely not be neatly named to CEDS sectors and fuels. The
+the input dataset does not need to be neatly named to CEDS sectors and fuels. The
 purpose of the mapping file is so the system can identify how input data corresponds
 to CEDS data.
 
 There should be one sheet in this Excel file for each ID column in the input
 data, and the sheet names must be the name of the resulting CEDS column. If a
 data ID column is already in CEDS form, no mapping sheet is needed.
-There are four possible sheet names:
+There are five possible sheet names:
 
 * CEDS_sector
 * CEDS_fuel
 * agg_sector
 * agg_fuel
+* iso
 
-Any mapping file may include any or all of these, as needed.
-Other sheets will not be identified.
+Any mapping file may include any or all of these, as needed. Other sheets will
+not be identified.
 
 Each sheet should contain two columns, one headed by the name of the column
 (same as the sheet name) and the other bearing the header corresponding to the
@@ -184,55 +220,65 @@ The following is an example of what a mapping sheet titled "CEDS_sector" might l
 
 [width="15%"]
 |=======
-|SEC |CEDS_sector
-|A |1A1a_Electricity-public
-|B |1A1a_Electricity-autoproducer
-|C |1A1a_Heat-production
+|my_sector_name |CEDS_sector
+|public_electric|1A1a_Electricity-public
+|auto_electric  |1A1a_Electricity-autoproducer
+|heat_production|1A1a_Heat-production
 |=======
 
-The raw data corresponding to this example has a column named SEC containing the values A, B, and C,
-which correspond to the three CEDS_sectors shown.
+The raw data corresponding to this example could look something like this:
+[width="25%"]
+|=======
+|iso|my_sector_name |agg_fuel|X1970|...
+|usa|public_electric|oil     |16.21|...
+|usa|auto_electric  |oil     |105.5|...
+|usa|heat_production|oil     |124.8|...
+|=======
 
-==== The Instructions File: [filename]-instructions.xlsx
+In the case that your data cannot be easily mapped, you can make use of the
+parameter `preprocessing_script` described in section 3.2 below. If no mapping
+file is included, it is assumed the data is already correctly mapped. Alternatively, you
+can also utilize an additional sector mapping file if you wish to retain aggregate sectors
+that do not correspond to CEDS default aggregate sectors (see "Master_Sector_Level_map.csv"
+in the input/mappings directory). If so, please see the below subsection "Alternative Mapping File".
 
-The instructions file has two sheets: "Use_instructions" and "Interp_instructions".
+===== Alternative Mapping File: [filename]_sector_map.csv
+If you wish to utilize aggregate sectoral data which does not correspond to CEDS default aggregate 
+sectors (see "Master_Sector_Level_map.csv" in the "input/mappings directory"), then you must
+provide an additional sector mapping file. This file name must be listed within the corresponding instructions file
+as an entry under the column heading "sector_map" for each row within the instructions file which will
+use this map. This mapping file needs to be placed in the "CEDS\input\extension\user-defined-energy" directory and must have a column named "CEDS_sector" with the corresponding CEDS_sectors you wish to map to your aggregate sectors (often listed under a column headed by the label "sector"). Note that your aggregate sector column in the mapping file must have the same name as the column header for these sectors in your user data, while in the instructions file the column header will be "agg_sector". Note that your mapping file must be a .csv named with the following convention: [filename]_sector_map.csv.
 
-*Use_instructions* is the the sheet wherein you will define all of the
-options of data processing (see Section 2). Even more importantly, this sheet
-will define every piece of data that will be brought into the system from your
-dataset. The Use_instructions sheets in the user-defined-energy folder are
-the only place that the system gets told to even look for data; without this sheet
-your data will not be included.
-This sheet will have a row for each combination of data in the corresponding .csv
-to be processed.
+==== The Instructions File: [filename]-instructions.csv
 
-Here is an example Use_instructions sheet:
+The instructions file is the place to define any parameters for how specifically
+to process the input dataset. This file is used to determine both which data to
+bring into the system from your dataset, and how it should be integrated into the default data.
+
+The instructions file must have exactly one column giving information on the country, and at least one column giving the fuel type (agg_fuel, CEDS_fuel, or both). The instructions file should have a row for each combination of data in the
+corresponding data file:
 
 |=======
-|iso|CEDS_fuel	|CEDS_sector|start_year|end_year|	Options...
-|deu|coal_coke|1A1a_Electricity-public	|1931	|1934 |...
-|deu|hard_coal|1A1a_Electricity-public	|1932	|1936 |...
-|deu|brown_coal|1A1a_Electricity-public	|1931	|1936 |...
-|deu|coal_coke|1A1a_Electricity-autoproducer|	1931| 1936| ...
+|iso|CEDS_fuel	|CEDS_sector                   |start_year|end_year|options...
+|deu|coal_coke  |1A1a_Electricity-public	     |1931	    |1934    |...
+|deu|hard_coal  |1A1a_Electricity-public	     |1932	    |1936    |...
+|deu|brown_coal |1A1a_Electricity-public	     |1931	    |1936    |...
+|deu|coal_coke  |1A1a_Electricity-autoproducer |1931      |1936    |...
 |=======
 
 This example shows all of the necessary columns for reading in data with CEDS_fuel
-and CEDS_sector specificity. Other options can be included, or left out. To see
-options and their defaults, proceed to Section 2.
+and CEDS_sector specificity. To include all isos, provide `all` within the column of the instructions file. To include all sectors, simply leave that column out of the instructions file, or alternatively provide the sector name `all`.
+CEDS provides several options (listed in Section 3.2 below) for specifying how to integrate the supplemental data into the default data.
 
-An important note: these instructions must be in CEDS ID form because they specify
+TIP: These instructions must be in CEDS ID form because they specify
 how the system will use the data once mapped--they correspond directly to components
-of the CEDS activity data frame.
+of the CEDS activity data.
 
-*Interp_instructions* is the sheet containing processing information. This
-sheet is necessary for defining the expected range of years of data, as well as the
-method of interpolation (linear by default).
-
-=== Use Instructions Options
+=== User Instructions Options
 
 There are several use instructions that can be specified by the user.
 If a given option is not included, it will be set to the default. These options
-can be set for each row of the Use_instructions file for a dataset by including a column
+can be set for each row of the instructions file for a dataset by including a column
 with the option as the header (case-sensitive).
 
 - `priority` is a tool for manually specifying the order in which datasets are
@@ -240,42 +286,57 @@ included in the system (see Default Order in Notes). Priority is given as intege
 data with priority 1 will be dominant over priority 2, which will be dominant
 over data with no priority specified. Defaults to `NA`.
 
-- `override_normalization` takes boolean (`T` or `F`) arguments. If `TRUE`,
-the data's aggregate group will not be normalized during incorporation into the activity dataframe. Defaults to `FALSE`.
+- `keep_total_cols` is an argument that MUST be specified in a user's instruction file. The value for this argument needs to be one of the 6 options listed below (an error message will be provided if keep_total_cols is not defined as one of these 6 options). Note that if the user provides a fuel and sector level in their user data which matches the option provided in their corresponding instructions file for keep_total_cols, the data will not be normalized (for example, if the user provides data at the agg_fuel level and has specified keep_total_cols as "agg_fuel"). If the user provides a fuel and sector level in their user data which is less detailed than the option provided for keep_total_cols in the corresponding instructions file, the data will also not be normalized (for example, if the user provides data at the agg_fuel level and has specified keep_total_cols as "agg_fuel, CEDS_fuel").
+. blank or NA - no normalization will occur
+. agg_fuel
+. [agg_fuel], CEDS_fuel
+. agg_fuel, agg_sector
+. [agg_fuel], CEDS_fuel, agg_sector
+. agg_fuel, [agg_sector], CEDS_sector
 
-- `use_as_trend` takes boolean arguments. If `TRUE`, the data will be used as
+- `use_as_trend` takes a boolean argument. If `TRUE`, the data will be used as
 a trend rather than as raw data; values will be scaled to CEDS values for a given
-`match_year`. Defaults to false.
+`match_year`. Defaults to `FALSE`.
 
-- `match_year` is required for `use_as_trend`. Takes an integer year argument.
-No default. Marking `use_as_trend` as `TRUE` but failing to include a `match_year`
-will return an error.
+- `match_year` takes an integer year argument. Required if `use_as_trend` is
+`TRUE`, otherwise defults to `NA`.
 
 - `start_continuity` is used to specify whether data should be made continuous
 at its beginning. Takes a boolean; defaults to `TRUE`.
 
 - `end_continuity` (see `start_continuity`)
 
-- `specified_breakdowns` takes a boolean. This is used to indicate that you have
-included a percent breakdowns file that will be used instead of CEDS default
-percent breakdowns to disaggregate your dataset. The file must be named
-`[filename]-breakdowns.csv`, and it must include data at the most disaggregate
-CEDS level.
+- `interpolation_method` defines how to treat missing values in the data. Must
+be one of the following:
+** `linear` (default)
+** `match_to_default` -- fills in missing values based on the trend of the
+default activity data
+** `match_to_trend` -- fills in missing values based on a trend provided by the
+user; if specified, the parameter `matching_file_name` must be present
+
+- `matching_file_name` is the name of a file containing values to be used as a
+trend for interpolating missing values from the data. Columns outside of the
+years specified by `start_year` and `end_year` will be ignored. Defaults to `NA`.
+
+- `preprocessing_script` is the name of an R script to be run before attempting
+to map or load the data associated with this instruction. Expects a file path
+relative to the `user-defined-energy` directory.
 
 === Operations
 
-Some notes on the major functions of the user data processing system.
-For detailed or step-by-step descriptions of the operations, please see
-commented code.
+This section details some of the major functions of the user data processing system.
 
 ==== Mapping
-Occurs during pre-processing of data. This section uses user-specified *-mapping.xlsx files
-to bring data into CEDS form.
+Occurs during pre-processing of data, but after running any user pre-processing
+script. This section uses user-specified *-mapping.xlsx files to bring data into
+CEDS form. Any data at the detail level of CEDS_fuel or CEDS_sector will be
+automatically have the aggregate fuel or sector mapped on.
 
 ==== Interpolation
-Interpolation occurs during pre-processing of data. The process fills holes in data that has gaps or that
-has less-than-annual (e.g. every 5 years) data. Interpolation can occur linearly (the default)
-or on a trend specified in the *Interp_instructions* sheet of [filename]-instructions.xlsx.
+Interpolation occurs during pre-processing of data. The process fills holes in
+data that has gaps or that has less-than-annual (e.g. every 5 years) data.
+Interpolation can occur linearly (the default) or on a trend specified in the
+*Interp_instructions* sheet of [filename]-instructions.csv.
 
 ==== Normalization
 Normalization is the process by which data is included in the greater activity
@@ -745,26 +806,51 @@ each emissions species and sector.
 
 The three main sections are:
 
-1. G1 creates yearly spatial grids.
-2. G2 chunks these grids in 50-year groups.
-3. G3 creates grids and chunks for methane RCP.
+1. G1 creates yearly spatial grids. Each netCDF file contains 12 months and the sectors appropriate for that section. (These temporary files are stored at `intermediate-output/gridded-emissions`)
+2. G2 chunks these grids in 50-year groups. These aggregated emission files are the final gridded output and can be found at `final-emissions/gridded-emissions`. 
+3. G3 creates grids and chunks for Methane. Methane is treated separately since the CEDS release data only produced Methane emissions for recent decades. A separate, approximate, extension is provided as supplemental data.
 
 Each section has four scripts; these each handle a different type of input data.
 
 1. G*.1 handles bulk emissions. The input data for this grid is CEDS final emissions
 by country and sector (no fuel information) for all sectors except aircraft. These scripts
 handle each emissions species and each sector.
-2. G*.2 handles subVOC emissions. For NMVOC emissions, individual grids are generated for each
-VOC.
+2. G*.2 handles spectated VOC ('subVOC') emissions. For NMVOC emissions, individual grids are generated for each VOC sub-species.
 3. G*.3 handles aircraft emissions. In addition to 12 monthly grids for each year,
 aircraft emissions have 25 levels of gridding corresponding to different altitudes.
-4. G*.4 handles emissions from solid biofuels only.
+4. G*.4 produces gridded emissions from solid biofuels. (Note that these are already included in the aggregate emission files, but are broken at the request of users.)
 
 === General Methodology
 Spatial distributions are generated by applying CEDS final emissions to normalized country-level
 spatial proxy data. Spatial proxies are chosen for each gridding sector, emissions
 species, and year in `input/gridding/gridding-mappings/proxy_mapping.csv`.
 
+=== Use Instructions
+Emissions by country, sector, fuel must first be generated by running the CEDS system. 
+
+In order to produce gridded emissions, the gridded proxy data must be obtained from zenodo through https://doi.org/10.5281/zenodo.3249323[this link].
+
+The package there is contains four folders:
+`mask, proxy, proxy-backup, seasonality`
+
+Copy these folder into the input/gridding folder in your CEDS directory. Assuming you do not have any previously modified CEDS proxy data files in your system, you can replace the folders that are already there from the GitHub distribution (you will note that those folders are otherwise empty in the CEDS GitHub distribution).
+
+Gridded emissions can then be produced using the makefile system, for example `make BC-emissions`. Note that if the final emissions file is not up to date, the `make BC-emissions` command will re-run the entire system as needed.
+
+The gridding commands can also be run separately, such as:
+
+`Rscript code/module-G/G1.1.grid_bulk_emissions.R BC  --nosave --no-restore`
+
+to produce annual emission grids over all years, and
+
+`Rscript code/module-G/G2.1.chunk_bulk_emissions.R BC  --nosave --no-restore`
+
+to aggregate emissions into 50-year chunks.
+
+Specific commands for other emissions can be found in the `Makefile`.
+
+Note that the gridding routines, when run directly as indicated above, can be used to map user generated data to spatial grids, even if not from CEDS, if the data is provided in the form outlined in:
+`intermediate-output/XX_total_CEDS_emissions_template.csv`
 
 == Module H
 
@@ -911,3 +997,11 @@ The files in this folder are as followed:
 The CEDS code contains a "diagnostic" folder. This folder stores scripts used for
 processing graphics and figures for publication. It also contains comparison scripts
 that report how CEDS outputs compare to specific emissions inventories.
+
+
+== Troubleshooting Odd Results
+==== Results ordered differently
+CEDS should produce the same results when running on different machines or versions of R. It is possible, however, that the order of the results will differ when using an older version of R. Recent versions of R have changed the order that `base::merge` combines two data frames, which will produce final results in a different order, but with equal values.
+
+==== Packages masking objects
+When adding new scripts to CEDS, make sure to correctly scope functions from any packages you are using. For example, `plyr` and `dplyr` contain many functions with the same name but different functionality. You cannot count on CEDS to load packages in the order that you want and will get errors or wrong results if you make that assumption.
