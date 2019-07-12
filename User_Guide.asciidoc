@@ -84,7 +84,7 @@ __IEA_years <- 1960:2010__  to __IEA_years <- 1960:2013__.
 The BP energy statistics are used to extend energy consumption and production data to the latest CEDS year. If you use the IEA data from 2015 edition, change the parameter __BP_years <- 2011:2014__ to __BP_years <- 2014__.
 
 - If there are new countries or new country names - the master country list will need to be updated
-__input\mappings\Master_Country_List.csv__. To maintain capability with other versions of the IEA energy data, add lines rather than modifying existing lines. Countries can have multiple entries in this table.
+__input\mappings\Master_Country_List.csv__. 
 
 - If there are any new fuels these might need to be updated in the master fuel list
 __input\mappings\energy\IEA_product_fuel.csv__.
@@ -412,7 +412,7 @@ This documentation provides information module by module. To find instructions
 for a desired change or input, identify the module purpose which best fits the
 aspect of CEDS you will change.
 
-== Module A
+== Module A (Activity Data)
 
 Module A runs initial processing on driver data, and creates the total activity driver database.
 
@@ -453,7 +453,7 @@ activity data defaults used throughout CEDS.
   combustion sectors have fuel drivers, while non-combustion sectors have proxy process
   driver data (population, pulp paper production, etc.).
 
-== Module B
+== Module B (Combustion Emission Factors)
 Module B is responsible for processing combustion emissions factors.
 
 === Structure
@@ -524,7 +524,7 @@ factors.
 
 Scripts in the "add" section (B1.2) also produce files to the folder `input/default-emissions-data/EF_parameters/`.
 
-== Module C
+== Module C (Non-combustion Emissions)
 Module C is responsible for processing non-combustion emissions and emissions factors.
 
 === Structure
@@ -551,13 +551,13 @@ wide form — a column for each year). The filename must contain the emissions s
 
 
 
-== Module D
+== Module D (Initialize Emission Database)
 Module D contains a single script for initializing emissions databases based on driver
 and activity data calculated in modules A through C.
 It is relatively inflexible and is meant to bridge emissions factors + drivers and emissions.
 It calculates emissions, creating a default that will be scaled and extended by modules F and H.
 
-== Module E
+== Module E (Pre-process Emission Inventory Data)
 Module E processes emissions inventories. Each script is tailored to its particular
 inventory. Each script outputs a processed form of the raw inventory made compatible
 for CEDS analysis.
@@ -591,7 +591,7 @@ $(MED_OUT)/E.$(EM)_myinventory.csv : \
 This code indicates that “module-E/E.myinventory_emissions.R” needs to be executed as an
 Rscript, and that it will produce the output file E.[em]_myinventory.csv.
 
-== Module F
+== Module F (Inventory Scaling)
 The purpose of Module F is to scale subsets of CEDS emissions data to the emissions
 data reported in other inventories. In doing so, CEDS reinforces its accuracy at
 an aggregate level while retaining the specificity of CEDS fuels, sectors and isos that
@@ -793,7 +793,17 @@ Two diagnostic pieces of code, `code/diagnostic/Create_Val_Metadata_Heatmap.R`
 and `code/diagnostic/Create_Master_Val_Meta_Heatmap.R`, provide functions for
 analyzing and displaying graphically trends in the value metadata.
 
-== Module G
+=== Adding A New Inventory
+
+Adding a new inventory can be done in the following steps:
+
+* Add a Module E script to process the inventory data into CEDS format. Note that in most cases it is advised to leave the inventory data in the inventories native sectors. Conversation to standard metric units, however, should be done here.
+* Update the Makefile to reflect the new Module E script and associated dependencies
+* Add a Module F scaling script. This can be done with minor changes to an existing Module F scaling script.
+* Add a Module F sector mapping file for that inventory (referenced from within the new scaling script)
+* Add the new scaling script to the master Module F script ```F1.inventory_scaling.R```
+
+== Module G (Gridding)
 
 Module G handles gridding, the process by which spatial distributions of CEDS final
 emissions are calculated.
@@ -861,7 +871,7 @@ Note that the gridding routines, when run directly as indicated above, can be us
 
 	`intermediate-output/XX_total_CEDS_emissions_template.csv`
 
-== Module H
+== Module H (Historical Extension)
 
 Module H is responsible for the extension of CEDS data from 1960 back to 1750. This
 documentation corresponds to the planned restructuring of Module H conducted in July 2017
@@ -881,7 +891,7 @@ combustion sectors in order to allow the flexible addition of specific reliable 
 
 For in-depth instructions on including this data see the User Guide.
 
-== Module S
+== Module S (Summary Data Processing)
 
 Module S conducts final processing and summary procedures. This is the last Module
 in the CEDS system. Its input is `intermediate-output/[em]_total_CEDS_emissions.csv`
