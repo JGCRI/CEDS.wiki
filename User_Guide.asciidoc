@@ -845,7 +845,7 @@ The package there contains four folders:
 
 Copy these folders into the `input/gridding` folder in your CEDS directory. Assuming you do not have any previously modified CEDS proxy data files in your system, you can replace the folders that are already there from the GitHub distribution (you will note that those folders are otherwise empty in the CEDS GitHub distribution).
 
-Gridded emissions can then be produced using the makefile system, for example `make BC-emissions`. Note that if the final emissions file is not up to date, the `make BC-emissions` command will re-run the entire system as needed.
+Gridded emissions can then be produced using the makefile system, for example `make BC-gridded`. Note that if the final emissions file is not up to date, the `make BC-gridded` command will re-run the entire system as needed.
 
 *Note*: users should edit the netCDF metadata as instructed in the file:
 
