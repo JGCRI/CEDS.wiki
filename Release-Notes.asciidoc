@@ -1,5 +1,15 @@
 = CEDS Data Release Notes.
 
+=== Pre-release Version: July 17, 2019
+
+The following improvements were implemented.
+
+* Code updates to facilitate use of newer versions of the BP energy statistics
+* BP 2019 statistics now used for energy data extension
+* Substantial speed-up of historical energy data processing in Module A, particularly on some cluster systems.
+* Wiki updated with instructions on how to download data files needed for gridding.
+* User guide additions.
+
 === Pre-release Version: June 7, 2019
 
 The current code and data in the repository are a pre-release version. Emission data changes will be documented in the upcoming full release.
