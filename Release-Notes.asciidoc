@@ -1,8 +1,18 @@
 = CEDS Data Release Notes.
 
-=== Pre-release Version: July 17, 2019
+=== Pre-release Version: August 25, 2019
 
-The following improvements were implemented.
+* Updated waste emissions to use more realistic assumption for fraction burnt. Updated india per-capita waste generation to match recent literature estimate.
+* Fixed ordering of incorporation of user-added energy data
+* Improved consistency of unit conversions throughout code
+* India emissions now generally calibrated to GAINS emission factors
+* USA emissions now scaled to most recent EPA Trends data
+* Minimum transportation emission factor pathways updated
+* Aggregate industrial sector emissions seasonality changed to flat for all countries
+* Other improvements
+* User guide additions
+
+=== Pre-release Version: July 17, 2019
 
 * Code updates to facilitate use of newer versions of the BP energy statistics
 * BP 2019 statistics now used for energy data extension

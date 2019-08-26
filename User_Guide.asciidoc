@@ -5,8 +5,118 @@
 
 toc::[]
 
+== General Overview 
+
+CEDS is an open source framework that aims to be run on any major operating system. The CEDS system is built as a series or R scripts that are run via a makefile system from a command-line shell. This is built in for unix systems. The system must first be set-up an run to generate emissions data. The following sections describe how to get started running the system.
+
+=== R and R Packages
+It is recommended to use the latest version of R to run CEDS. The system will emit an error if your R system, or any required packages, needs to be upgraded.
+
+Note that the Rscript command needs to in the command path for your system for the CEDS makefile scripts to run. In some installations you may have have to add the location of Rscript to your terminal's PATH variable.
+
+CEDS also requires several additional R packages to be installed. Packages only need to be installed once (while connected to the internet) with the `install.packages()` function, however they must be explicitly loaded every time a new R session is started with the `require()` or `library()` functions.
+
+R scripts in the system will automatically load packages, but the necessary packages will need to be installed prior to running the system the first time. If a package is required but not installed, a warning message will appear.
+
+The following packages are loaded in the header file `global_settings.R`, which is sourced at the beginning of each script: `dplyr`, `ggplot2`, `gridExtra`, `magrittr`, `plyr`, `readxl`, `reshape`, `stringr`, `tidyr`, `openxlsx`, `XML`, and `zoo`.
+
+When installing some of these packages, other required dependencies will be automatically installed as well. Ensuring that the packages listed above and below are installed, however, should be sufficient for the system to run. To quickly install all required packages, run the following lines in an R session:
+
+  packages <- c("dplyr", "ggplot2", "gridExtra", "magrittr", "plyr", "readxl", "reshape", "stringr", "tidyr", "openxlsx", "XML", "zoo", "FAOSTAT")
+  new.packages <- packages[!(packages %in% installed.packages()[,"Package"])]
+  if(length(new.packages)) install.packages(new.packages)
+
+
+=== Proprietary Energy Data
+In order to be able to run the CEDS system as a whole, it is necessary to install the IEA energy statistics (files `OECD_E_Stat.csv` and `NonOECD_E_Stat.csv`) and the associated heat content files and place them in the __emissions-data-system/input/energy__ directory.  More details about using IEA data can be found in the <<energy-data, IEA Energy Statistics>> section below.
+
+=== Make
+While individual components of CEDS can be run individually just with R, the system as a whole should be executed using a Makefile system. Commands of the form:
+
+`make [em]-emissions`
+
+(where [em] is replaced the desired emission species) will produce emissions by country, sector, and fuel.
+
+Once the aggregate country-level emissions are produced, they can be mapped to spatial grids using:
+
+`make [em]-gridded`
+
+Note that before gridding, spatial proxy data must be installed as noted below in the <<gridding-section, section on gridding>>.
+
+To run CEDS with the Makefile, you will need to install `Make`.== The Makefile
+
+CEDS is executed using a makefile system. A single file, called the Makefile and
+saved in the main CEDS folder, contains instructions for the execution of the entire
+CEDS system.
+
+The Makefile is execute on the command line of your choice using the command
+`make *` where * is a valid command line argument.
+
+Some Makefile execution commands:
+[cols="33%, 66%"]
+|=======
+| `make all` | Executes a run of CEDS for each valid emissions species except CH4
+| `make NOx-emissions` | Executes CEDS for emissions species NOx, or any other specified emissions species (generic `make [em]-emissions`)
+| `make clean-all` | Deletes all intermediate, diagnostic, and final output files
+| `make clean-modB`| Deletes all files output by Module B (valid for all modules)
+| `make clean-NOx` | Deletes all intermediate files relating to CO2
+|=======
+
+The Makefile is made up of "Code blocks". Each code block is headed by the output
+file that will be created, and is followed by all of the input files and scripts
+required to create that file. Most code blocks will include an indicator that one or more
+Rscripts should be executed.
+
+If an input file is missing, or if an Rscript fails to create an intermediate file
+needed by another script, the Makefile will throw an error, saying that there is no
+rule to build the missing file.
+
+===== Installing Make on OS X
+
+To test if you have `Make` already installed, simply type `make` in the command line. If you do not have it, you will see the error:
+
+  bash: make: command not found.
+
+`Make` can easily be installed with Xcode, which can be downloaded for free from the Apple App Store.
+
+Whithin Xcode, you can install Command Line Tools by selecting `Xcode->Preferences->Downloads`, then clicking `Components` and `Install` on the command line tools line.
+
+TIP: Make can also be installed with the HomeBrew command `brew install make`.
+
+===== Installing Make on Windows
+
+There are a number of options for running a Makefile in Windows. The `make` functionality is not native to the Windows operating system, so it must be downloaded. Some options for installing Make are:
+
+* link:https://cygwin.com/install.html[Cygwin]
+** During the installation of Cygwin make sure to specify that you would like Make as well. On the Select Packages screen, under `All->Devel`, ensure that the Bin box is checked for the file labeled `make: the GNU version of the ‘make’ utility`. Src is not necessary.
+
+TIP: Installing Cygwin also gives the option to install other command line tools as well such as R commands like Rscript and R CMD BATCH, gcc functionalities, or command line text editors.
+
+* link:http://gnuwin32.sourceforge.net/packages/make.htm[GnuWin32]:
+** This option will provide the `make` command to the Windows command prompt
+* link:https://www.visualstudio.com/[VisualStudio]
+** This option will provide the `nmake` command to the Windows command prompt
+
+Once `Make` is installed, Makefiles can be run by opening the command prompt, pointing to the location of the Makefile, and entering `make` (or `nmake`).
+
+The commands `Rscript` or `R CMD BATCH` are necessary, as they are used in the Makefile. These commands can also be used in the command line independently to run specified individual scripts, if desired.
+
+=== Running CEDS
+Use link:https://git-scm.com/[git] to download CEDS to a local repository on your system. After making sure all prerequisites are properly installed, run the entire system by simply navigating to the CEDS folder and executing the `make all` command. The Makefile system will detect any changes made and re-build the outputs as necessary. If the system is up to date, it will do nothing.
+
+All modules are included in a Makefile in the emissions data system. Running the modules through the Makefile is advantageous because `make` will automatically run only what needs to be run to keep everything properly updated.
+
+CAUTION: Make sure you are in the root CEDS directory containing the `Makefile`. If you are not you will see the error: `No targets specified and no makefile found.  Stop.`
+
+To rerun the entire system use the `make clean-all` command, then the `make` command. This will remove all intermediate outputs and log files, forcing the Makefile system to build the system from the first output file again and running all integrated scripts. For more information on using the Makefile, see link:User_Guide#the-makefile[the User Guide].
+
+The make file system can be used to generate emissions in parallel using multiple processor systems. To do this, create a script to first `make activity`, which generates the activity data for all species. Once that script completes successfully, `make` commands for all the individual species can then be run in parallel.
+
+It is also possible to run individual scripts in CEDS without running the whole system. Simply use the `RScript` command from the command line, or open the file you wish to run in an R GUI and run from there. Make sure you are running the script from either the root directory of the system (the __CEDS__ directory, by default), or the __input__ directory.
+
 == Input Data
 
+The sections below 
 === General Assumptions
 
 ==== Updating The Year Range
@@ -22,8 +132,11 @@ You may need to update BP mapping files if country names in the BP data have cha
 
 Note that the BP data must extend to the latest year specified here. The BP energy statistics only provide consumption by total fuel for the larger countries. More accurate results will be obtained by also updating to the latest version of the IEA energy statistics as described below.
 
+* NOTE: updating the end-year generally will not produce an accurate updated emissions dataset!* This is because to produce an accurate emissions estimate, updated trends for emission factors, and country-level emissions need to also be incorporated.
 
 ==== Adding A New Sector
+
+[[adding-new-sectors]]
 CEDS has two types of sectors (set in the file Master_Fuel_Sector_List.xlsx):
 
 *  combustion sectors: Emissions from these sectors use energy data by fuel and sector as driver data. Default emissions are calculated by multiplying an emission factor times fuel consumption (minus an optional control fraction).
@@ -49,6 +162,7 @@ d. Type: comb (combustion) or NC (non-combustion)
 
 === Energy Data
 
+[[energy-data]]
 The core data needed to run the data system is the IEA OECD and non-OECD energy statistics.
 
 ==== Adding or updating the IEA Energy Statistics
@@ -386,7 +500,7 @@ within equal priority, more specific data will supersede less specific (more agg
 data; and, all else being equal, older data will supersede newer data. This order
 only matters if more than one dataset will impact the same activity cell.
 
-= Modules
+= CEDS Module Descriptions
 The Community Emissions Data System (CEDS) is at its core a selection of R scripts
 and data files linked together by a Makefile. CEDS is flexible to user input.
 Throughout the system are built-in mechanics for automatically identifying
@@ -803,8 +917,17 @@ Adding a new inventory can be done in the following steps:
 * Add a Module F sector mapping file for that inventory (referenced from within the new scaling script)
 * Add the new scaling script to the master Module F script ```F1.inventory_scaling.R```
 
+=== Interpreting Results
+
+Note that final emission results for a country may not equal inventory results for a number of reasons.
+
+* Not all sectors in CEDS are necessarily scaled to a particular inventory. Some inventories, for example, may not contain all process emissions sectors. Many country inventories may not contain international aviation or shipping emissions.
+* Note that module H scripts may contain instructions to overwrite particular emissions by default values.
+* Scaling routines are set-up not to scale emissions to extreme values (currently more than a factor of 100) 
+ 
 == Module G (Gridding)
 
+[[gridding-section]]
 Module G handles gridding, the process by which spatial distributions of CEDS final
 emissions are calculated.
 
@@ -954,36 +1077,6 @@ are produced, if there is relevant data.
 * A percent comparison identifying changes between the two outputs,
 `CEDS_[em]_emissions_by_country_sector_comparison`
 
-
-
-
-== The Makefile
-
-CEDS is executed using a makefile system. A single file, called the Makefile and
-saved in the main CEDS folder, contains instructions for the execution of the entire
-CEDS system.
-
-The Makefile is execute on the command line of your choice using the command
-`make *` where * is a valid command line argument.
-
-Some Makefile execution commands:
-[cols="33%, 66%"]
-|=======
-| `make all` | Executes a run of CEDS for each valid emissions species except CH4
-| `make CO2-emissions` | Executes CEDS for emissions species CO2, or any other specified emissions species (generic `make [em]-emissions`)
-| `make clean-all` | Deletes all intermediate, diagnostic, and final output files
-| `make clean-modB`| Deletes all files output by Module B (valid for all modules)
-| `make clean-CO2` | Deletes all intermediate files relating to CO2
-|=======
-
-The Makefile is made up of "Code blocks". Each code block is headed by the output
-file that will be created, and is followed by all of the input files and scripts
-required to create that file. Most code blocks will include an indicator that one or more
-Rscripts should be executed.
-
-If an input file is missing, or if an Rscript fails to create an intermediate file
-needed by another script, the Makefile will throw an error, saying that there is no
-rule to build the missing file.
 
 == The Parameters Folder
 
