@@ -1,8 +1,31 @@
-= CEDS Data Release Notes.
+= CEDS Release Notes.
+
+DOI (any CEDS release): 10.5281/zenodo.3592072
+
+_This will resolve to the latest release_
+
+=== Public Release: December 23, 2019
+
+DOI (CEDS v release): 10.5281/zenodo.3592073
+
+Suggested Citation:
+Rachel Hoesly, Patrick O'Rourke, Caleb Braun, Leyang Feng, Steven J. Smith, Tyler Pitkanen,Jonathan J. Seibert, Linh Vu, Muwan Presley, Ryan Bolt, Ben Goldstein. (2019, December 23). JGCRI/CEDS: v-12-23-2019 (Version Dec-23-2019). Zenodo. http://doi.org/10.5281/zenodo.3592073
+                  
+* Fixed accounting of global shipping fuel consumption (this is largely fixing a bias introduced in a previous pre-release. However, in current version, some shipping emissions before the IEA data period are shifted from international shipping to domestic navigation. This does not substantially impact total emissions, but will impact the spatial distribution as compared to the CMIP6 data release.)
+* Corrections to addition of EIA historical coal consumption data for the USA 
+* Corrections to addition of historical coal consumption data for Germany
+* Negative energy consumption data from historical UN statistics removed 
+* Metadata tracking within the system now correctly removes duplicate entries
+* Users providing CEDS with total fuel consumption for a country can now choose if international shipping bunkers are included or not 
+* Users providing CEDS with fuel consumption for a country can now choose if data should be normalized to CEDS default values or not after inclusion 
+* Updated waste emissions calculation with fix to code and more realistic developed country urban burnt percentage parameter
+* Improved consistency of Korea BC and OC emissions with Korea national inventory
+ 
+(Also included are all the changes noted below.)
 
 === Pre-release Version: August 25, 2019
 
-* Updated waste emissions to use more realistic assumption for fraction burnt. Updated india per-capita waste generation to match recent literature estimate.
+* Updated waste emissions to use more realistic assumption for fraction burnt. Updated India per-capita waste generation to match recent literature estimate.
 * Fixed ordering of incorporation of user-added energy data
 * Improved consistency of unit conversions throughout code
 * India emissions now generally calibrated to GAINS emission factors
