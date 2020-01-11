@@ -9,7 +9,7 @@ _The DOI above will resolve to the latest release_
 
 DOI (CEDS v_2019-12-23): 10.5281/zenodo.3592073
 
-Suggested Citation for Data System:
+Suggested Citation for this version of CEDS:
 Rachel Hoesly, Patrick O'Rourke, Caleb Braun, Leyang Feng, Steven J. Smith, Tyler Pitkanen, Jonathan J. Seibert, Linh Vu, Muwan Presley, Ryan Bolt, Ben Goldstein. (2019, December 23). JGCRI/CEDS: v-12-23-2019 (Version Dec-23-2019). Zenodo. http://doi.org/10.5281/zenodo.3592073
                   
 * Fixed accounting of global shipping fuel consumption (this is largely fixing a bias introduced in a previous pre-release. However, in current version, some shipping emissions before the IEA data period are shifted from international shipping to domestic navigation. This does not substantially impact total emissions, but will impact the spatial distribution as compared to the CMIP6 data release.)
