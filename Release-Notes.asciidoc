@@ -9,7 +9,7 @@ _The DOI above will resolve to the latest release_
 
 DOI (CEDS v_2019-12-23): 10.5281/zenodo.3592073
 
-Suggested Citation:
+Suggested Citation for Data System:
 Rachel Hoesly, Patrick O'Rourke, Caleb Braun, Leyang Feng, Steven J. Smith, Tyler Pitkanen, Jonathan J. Seibert, Linh Vu, Muwan Presley, Ryan Bolt, Ben Goldstein. (2019, December 23). JGCRI/CEDS: v-12-23-2019 (Version Dec-23-2019). Zenodo. http://doi.org/10.5281/zenodo.3592073
                   
 * Fixed accounting of global shipping fuel consumption (this is largely fixing a bias introduced in a previous pre-release. However, in current version, some shipping emissions before the IEA data period are shifted from international shipping to domestic navigation. This does not substantially impact total emissions, but will impact the spatial distribution as compared to the CMIP6 data release.)
@@ -20,7 +20,7 @@ Rachel Hoesly, Patrick O'Rourke, Caleb Braun, Leyang Feng, Steven J. Smith, Tyle
 * Users providing CEDS with total fuel consumption for a country can now choose if international shipping bunkers are included or not 
 * Users providing CEDS with fuel consumption for a country can now choose if data should be normalized to CEDS default values or not after inclusion 
 * Updated waste emissions calculation with fix to code and more realistic developed country urban burnt percentage parameter
-* Improved consistency of Korea BC and OC emissions with Korea national inventory
+* Improved consistency of Korea BC and OC emissions with Korea national inventory addressing, in part, https://github.com/JGCRI/CEDS/issues/5[issue 5]
  
 (Also included are all the changes noted below.)
 
@@ -49,7 +49,7 @@ Rachel Hoesly, Patrick O'Rourke, Caleb Braun, Leyang Feng, Steven J. Smith, Tyle
 * Added capability for users to add exogenous historical energy data. This has been implemented for coal in the USA, UK, and Germany. 
 * Hard and brown coal consumption by country extended back to 1950 (before IEA data years) using data from UN Energy statistics
 * Major changes to code structure with activity data for all years processed before any emissions-specific data processing.
-* Fuel allocation to sectors improved over early to mid 20th century.
+* Fuel allocation to sectors improved over early to mid 20th century (1920 - the earliest year of IEA data)
 * Other code improvements and fixes including https://github.com/JGCRI/CEDS/issues/7[BC spike in Netherlands], https://github.com/JGCRI/CEDS/issues/3[USA SO2 1960s overestimate]
 
 === CMIP6 Data Release (data only) July 26, 2016
