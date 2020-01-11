@@ -4,6 +4,7 @@ DOI (any CEDS release): 10.5281/zenodo.3592072
 
 _The DOI above will resolve to the latest release_
 
+Last update: 1-20-2019
 
 === First Full Release: December 23, 2019
 
