@@ -4,15 +4,31 @@ DOI (any CEDS release): 10.5281/zenodo.3592072
 
 _The DOI above will resolve to the latest release_
 
-Last update: 1-20-2019
+Last update: Jan 13 2020
 
-=== First Full Release: December 23, 2019
+=== Maintenance Updates: January 13, 2019 (CEDS v_2020-01-13)
+
+There are no changes to CEDS emission output values relative to v_2019-12-23 as a result of this release.
+
+* Fixed file line feed format for two files to avoid errors on some systems
+* Updated README file to link to v_2019-12-23 data files and comparison graphs
+* Added v_2019-12-23 comparison graphs file
+* Removed out of date documentation files
+
+=== First Full Release: December 23, 2019 (CEDS v_2019-12-23)
 
 DOI (CEDS v_2019-12-23): 10.5281/zenodo.3592073
 
 Suggested Citation for this version of CEDS:
-Rachel Hoesly, Patrick O'Rourke, Caleb Braun, Leyang Feng, Steven J. Smith, Tyler Pitkanen, Jonathan J. Seibert, Linh Vu, Muwan Presley, Ryan Bolt, Ben Goldstein. (2019, December 23). JGCRI/CEDS: v-12-23-2019 (Version Dec-23-2019). Zenodo. http://doi.org/10.5281/zenodo.3592073
-                  
+
+Hoesly, Rachel; O'Rourke, Patrick; Braun, Caleb; Feng, Leyang; Smith, Steven J.; Pitkanen, Tyler; Seibert, Jonathan J.; Vu, Linh; Presley, Muwan; Bolt, Ryan; Goldstein, Ben; Kholod, Nazar (2019, December 23). Community Emissions Data System (Version Dec-23-2019). Zenodo. http://doi.org/10.5281/zenodo.3592073
+
+Graphs of emission differences between this release and the CMIP6 release are available at https://github.com/JGCRI/CEDS/documentation/Version_comparison_figures_v_2019_12_23.pdf
+
+Emissions by country and sector, archived [here](https://zenodo.org/record/3606753).
+
+Changes:
+
 * Fixed accounting of global shipping fuel consumption (this is largely fixing a bias introduced in a previous pre-release. However, in current version, some shipping emissions before the IEA data period are shifted from international shipping to domestic navigation. This does not substantially impact total emissions, but will impact the spatial distribution as compared to the CMIP6 data release.)
 * Corrections to addition of EIA historical coal consumption data for the USA 
 * Corrections to addition of historical coal consumption data for Germany
