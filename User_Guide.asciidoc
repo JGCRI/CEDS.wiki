@@ -1,37 +1,182 @@
 = CEDS User Guide
 :toc:
+:toclevels: 4
 :icons:
 :numbered:
+:sectnumlevels: 4
 
 toc::[]
 
-== General Overview 
 
-CEDS is an open source framework that aims to be run on any major operating system. The CEDS system is built as a series or R scripts that are run via a makefile system from a command-line shell. This is built in for unix systems. The system must first be set-up an run to generate emissions data. The following sections describe how to get started running the system.
+== Getting Started with CEDS.
+CEDS is an open source framework that aims to be run on any major operating system. The following section offers instructions for installing CEDS on your local machine.
 
-=== R and R Packages
-It is recommended to use the latest version of R to run CEDS. The system will emit an error if your R system, or any required packages, needs to be upgraded.
+=== Prerequisites
 
-Note that the Rscript command needs to in the command path for your system for the CEDS makefile scripts to run. In some installations you may have have to add the location of Rscript to your terminal's PATH variable.
+==== The renv Package
+R packages continually change, which can break existing R codes either directly, or indirectly through package dependencies.
+The CEDS system now uses the https://rstudio.github.io/renv/index.html[renv]  package to better assure that the system will be functional as R packages evolve.
 
-CEDS also requires several additional R packages to be installed. Packages only need to be installed once (while connected to the internet) with the `install.packages()` function, however they must be explicitly loaded every time a new R session is started with the `require()` or `library()` functions.
+`renv` allows users to create isolated, reproducible, project-specific R libraries. It is cross-platform and allows for the installation of older package versions.
 
-R scripts in the system will automatically load packages, but the necessary packages will need to be installed prior to running the system the first time. If a package is required but not installed, a warning message will appear.
+===== User Installation
+Upon cloning the repository and navigating to the root CEDS directory, users should activate their `renv` library and install CEDS R dependencies.
 
-The following packages are loaded in the header file `global_settings.R`, which is sourced at the beginning of each script: `dplyr`, `ggplot2`, `gridExtra`, `magrittr`, `plyr`, `readxl`, `reshape`, `stringr`, `tidyr`, `openxlsx`, `XML`, and `zoo`.
+====== 1. Initialize a CEDS-specific Library
+Although the `renv` setup files are in the CEDS repository, it is still necesarry initialize the project. This is done with the https://rstudio.github.io/renv/reference/init.html[`renv::init()`] function.
 
-When installing some of these packages, other required dependencies will be automatically installed as well. Ensuring that the packages listed above and below are installed, however, should be sufficient for the system to run. To quickly install all required packages, run the following lines in an R session:
+To initialize a `renv` library for CEDS, open an R session in your CEDS root directory. Then:
 
-  packages <- c("dplyr", "ggplot2", "gridExtra", "magrittr", "plyr", "readxl", "reshape", "stringr", "tidyr", "openxlsx", "XML", "zoo", "FAOSTAT")
-  new.packages <- packages[!(packages %in% installed.packages()[,"Package"])]
-  if(length(new.packages)) install.packages(new.packages)
+1. Install the `renv` package: `install.packages("renv")`
+2. Initialize the project library: https://rstudio.github.io/renv/reference/init.html[`renv::init(bare=TRUE)`]
+3. From an R session in your CEDS project root directory, run the following command: `renv::restore()`.
+
+_By default, the `init` function will scan the project's source code for R dependency packages to download, but this can take a while to run and won't necessarily install the package versions CEDS needs to run. Using the `bare = TRUE` argument will tell `renv` to install an empty R library for CEDS that we can populate with packages defined in the lockfile._
+
+_`renv::init()` calls https://rstudio.github.io/renv/reference/activate.html[`renv::activate()`], which writes the infrastructure needed to ensure that R will load the CEDS R library on launch, among other things._
+
+By default `renv::restore()`will retrieve the library package metadata from `renv.lock` and install, if necessary, the specified package versions to the project's private library located in `CEDS/renv/library/.../...`.
+
+===== renv Background
+
+====== Structure
+`renv` is extremely lightweight and only adds four files the the repo with a total size of 32 KB. It also automatically adds its installed package directories to the project's `.gitignore` file, so users don't have to worry about accidentally committing hundreds of MB of R packages to the repo. An example of the `renv` file structure as it would appear in the CEDS repo is below:
+```
+CEDS/
+ |- renv/
+ |   |- .gitignore
+ |   |- activate.R
+ |   |- settings.dcf
+ |
+ |- renv.lock
+```
+Once initialized, a `library/` sub-directory would be added to `renv/`, which is where R packages would be installed.
+
+====== Lockfiles
+`renv` utilizes https://rstudio.github.io/renv/reference/lockfiles.html[lockfiles] to record the state of a project's library at some point in time. They contain package metadata, such as package names, versions, and sources, as well as the R version that was used to initialize the project. While normally generated with the https://rstudio.github.io/renv/reference/snapshot.html[`snapshot()`] and https://rstudio.github.io/renv/reference/restore.html[`restore()`] functions, lockfiles are written as `.json` which allows them to be edited by hand. The CEDS lockfile, `renv.lock`, is located in the root CEDS project directory.
+
+====== Global Package Cache
+A defining feature of `renv` is the use of a https://rstudio.github.io/renv/articles/renv.html#cache[global package cache], which is shared across all projects using `renv` on a machine. The cache saves time and disk space by allowing various projects to access the same packages, rather than installing the same packages and versions into separate projects.
+
+When using the global package cache, the project library is formed as a directory of symlinks rather than a directory of installed R packages. Each `renv` project is isolated from other projects on a machine, but they can still re-use the same installed packages as needed.
+
+The global package cache is enabled by default, however it can be disabled by setting `renv::settings$use.cache(FALSE)`. This will ensure that packages are then installed to project libraries directly, without attempting to link to the `renv` cache.
+
+===== Troubleshooting
+
+====== R package `farver` fails to compile on pic HPC cluster
+The installation of the `farcer` package may fail when attempting to compile, resulting in an error message that looks something like this:
+```
+  * installing *source* package 'farver' ...
+  ** package 'farver' successfully unpacked and MD5 sums checked
+  ** libs
+  g++ -std=gnu++0x -I"/share/apps/R/3.5.1/lib64/R/include" -DNDEBUG   -I/usr/local/include   -fpic  -I/share/apps/R/3.5.1/include -c     ColorSpace.cpp -o ColorSpace.o
+  In file included from ColorSpace.cpp:1:
+  ColorSpace.h:19: error: ISO C++ forbids initialization of member 'valid'
+  ColorSpace.h:19: error: making 'valid' static
+  ColorSpace.h:19: error: ISO C++ forbids in-class initialization of non-const static member 'valid'
+  make: *** [ColorSpace.o] Error 1
+  ERROR: compilation failed for package 'farver'
+```
+
+In this case this due to the package's C++ backend using features not present in the older (`gcc 4.4.7`) default `gcc` complier on PNNL's internal HPC `pic` system.
+
+====== Solution
+Load a newer version (6.1.0 works as of 13 May 2020) of the `gcc` compiler via `module load gcc/6.1.0`.
+
+====== R package `ncdf4` fails to install on pic HPC cluster
+CEDS uses the `ncdf4` package within the gridding module to produce gridded emissions files. The package is not required to produce CEDS emissions CSV files.
+
+`ncdf4` depends on an `nc-config` file that ships with the https://www.unidata.ucar.edu/software/netcdf/[Unidata NetCDF library]. The Unidata NetCDF library is a https://cran.r-project.org/web/packages/ncdf4/index.html[documented system requirement] for the R ncdf4 package. The NetCDF C library is installed on pic, but is not loaded as a module at the beginning of a remote session. Attempting to install the R `ncdf4` package without the `netcdf` module loaded into your session can result in the following error:
+```
+  Installing ncdf4 [1.16] ...
+          FAILED
+  Error installing package 'ncdf4':
+  =================================
+  * installing *source* package 'ncdf4' ...
+  ** package 'ncdf4' successfully unpacked and MD5 sums checked
+  configure.ac: starting
+  checking for nc-config... no
+  -----------------------------------------------------------------------------------
+  Error, nc-config not found or not executable.  This is a script that comes with the
+  netcdf library, version 4.1-beta2 or later, and must be present for configuration
+  to succeed.
+```
+
+====== Solution
+Load the `netcdf` library into your session via the command `module load netcdf`.
+
+An alternative solution can be to install a more recent binary version of the netcdf R library.
+
+====== Unable to locate ICU4C library
+http://userguide.icu-project.org/intro[ICU] is a cross-platform Unicode based globalization library. It includes support for locale-sensitive string comparison, date/time/number/currency/message formatting, text boundary detection, character set conversion and so on.
+When attempting the install some R packages, such as `stringi v1.2.2`, the `ICU4C` library is unable to be located and the installation fails:
+```
+checking for pkg-config... /usr/bin/pkg-config
+checking with pkg-config for the system ICU4C... no
+*** pkg-config did not detect ICU4C-devel libraries installed
+*** Trying with "standard" fallback flags
+checking whether we may build an ICU4C-based project... no
+*** The available ICU4C cannot be used
+checking whether we may compile src/icu61/common/putil.cpp... no
+checking whether we may compile src/icu61/common/putil.cpp with -D_XPG6... no
+*** The ICU4C bundle could not be build. Upgrade your compiler flags.
+ERROR: configuration failed for package 'stringi'
+* removing '/pic/projects/GCAM/mnichol/ceds/CEDS-dev/renv/staging/1/stringi'
+Error: install of package 'stringi' failed
+```
+====== Solution 1
+Load a newer compiler into your remote session: `module load gcc/7.3.0` (`gcc/7.3.0` works as of 15 May 2020).
+
+====== Solution 2
+Use the `install.packages` function to modify the compiler flags used in the installation process:
+```R
+install.packages(c("stringi"),configure.args=c("--disable-cxx11"), lib=lib)
+```
+Use the `lib` argument to install the package into your project's `renv` library (can be found using `.libPaths()`).
+
+**NOTE** This solution is fine for only installing `stringi`, however it may not completely resolve the problem when `stringi` is being installed as a dependency for another R package through `renv`.
 
 
-=== Proprietary Energy Data
-In order to be able to run the CEDS system as a whole, it is necessary to install the IEA energy statistics (files `OECD_E_Stat.csv` and `NonOECD_E_Stat.csv`) and the associated heat content files and place them in the __emissions-data-system/input/energy__ directory.  More details about using IEA data can be found in the <<energy-data, IEA Energy Statistics>> section below.
+====== R/renv unable to load shared object
+`renv` has the ability to link packages from a user's global R library to their project-specific `renv` library, saving the time and space that re-downloading the same package and version a second time. However, once this cache link is established, removing the package from the global R library will break the link, causing errors in the `renv` library.
 
-=== Make
-While individual components of CEDS can be run individually just with R, the system as a whole should be executed using a Makefile system. Commands of the form:
+his error message below resulted from the cache link between the CEDS `renv` library and global R library being broken for the `stringi` package when attempting to load the `stringr` package, which depends on `stringi`:
+```
+Error in dyn.load(file, DLLpath = DLLpath, ...) :
+  unable to load shared object '/qfs/people/nich980/.local/share/renv/cache/v5/R-3.3/x86_64-pc-linux-gnu/stringi/1.2.2/e99d8d656980d2dd416a962ae55aec90/stringi/libs/stringi.so':
+  /usr/lib64/libstdc++.so.6: version `CXXABI_1.3.8' not found (required by /qfs/people/nich980/.local/share/renv/cache/v5/R-3.3/x86_64-pc-linux-gnu/stringi/1.2.2/e99d8d656980d2dd416a962ae55aec90/stringi/libs/stringi.so)
+Couldn't load 'stringr'. Please Install.
+```
+
+====== Solution
+Manually install the package dependency in question into the project `renv` library, using the https://rstudio.github.io/renv/reference/install.html#arguments[`library`] and https://rstudio.github.io/renv/reference/install.html#arguments[`rebuild`] arguments:
+```R
+> .libPaths()
+[1] "/pic/projects/GCAM/mnichol/ceds/CEDS-dev/renv/library/R-3.3/x86_64-pc-linux-gnu"
+[2] "/tmp/RtmpofmJy0/renv-system-library"
+> lib <- .libPaths()[1]  # CEDS renv library
+> renv::install("stringi@1.2.2", library=lib, rebuild=TRUE)
+```
+This forces `renv` to install the package in the local library, rather than attempting to create another cache link.
+
+==== R and R Packages
+
+Note that the Rscript command needs to in the command path for your system for the CEDS makefile scripts to run. In some installations you may have have to add the location of Rscript to your environment's PATH variable.
+
+CEDS also requires several  R packages to be installed. Once the `renv` system is setup and initiated as described in the previous section, the packages needed for CEDS should be available.
+
+The current list of necessary packages an be found in the:
+`./code/parameters/global_settings.R` file along with a set of package version numbers that have been tested to work.
+
+As noted in the previous section, we have observed issues when installing the netCDF package from source. The netCDF package is only necessary if you are producing gridded data. You are having trouble with installation and are not producing gridded data, you can remove that package from `./code/parameters/global_settings.R` and also the `renv` lockfile.
+
+
+==== Proprietary Energy Statistics Data
+In order to be able to run the CEDS system as a whole, it is necessary to acquire a copy of the IEA energy statistics data files. In the current CEDS version these are in one file called `OECD_and_NonOECD_E_Stat.csv` that should be placed  in the __emissions-data-system/input/energy__ directory. They are required by the script `A1.2.IEA_downscale_ctry.R`, but are proprietary data and not allowed to be a distributed as part of a public-domain system such as CEDS. More details about using IEA data can be found below in <<Energy-Data,Energy Data>> section.
+
+==== Make
+While individual components of CEDS can be run individually with R, the system as a whole should be executed using a Makefile system. Commands of the form:
 
 `make [em]-emissions`
 
@@ -41,35 +186,9 @@ Once the aggregate country-level emissions are produced, they can be mapped to s
 
 `make [em]-gridded`
 
-Note that before gridding, spatial proxy data must be installed as noted below in the <<gridding-section, section on gridding>>.
+Note that before gridding, spatial proxy data must be installed as described in the module-G section below.
 
-To run CEDS with the Makefile, you will need to install `Make`.== The Makefile
-
-CEDS is executed using a makefile system. A single file, called the Makefile and
-saved in the main CEDS folder, contains instructions for the execution of the entire
-CEDS system.
-
-The Makefile is execute on the command line of your choice using the command
-`make *` where * is a valid command line argument.
-
-Some Makefile execution commands:
-[cols="33%, 66%"]
-|=======
-| `make all` | Executes a run of CEDS for each valid emissions species except CH4
-| `make NOx-emissions` | Executes CEDS for emissions species NOx, or any other specified emissions species (generic `make [em]-emissions`)
-| `make clean-all` | Deletes all intermediate, diagnostic, and final output files
-| `make clean-modB`| Deletes all files output by Module B (valid for all modules)
-| `make clean-NOx` | Deletes all intermediate files relating to CO2
-|=======
-
-The Makefile is made up of "Code blocks". Each code block is headed by the output
-file that will be created, and is followed by all of the input files and scripts
-required to create that file. Most code blocks will include an indicator that one or more
-Rscripts should be executed.
-
-If an input file is missing, or if an Rscript fails to create an intermediate file
-needed by another script, the Makefile will throw an error, saying that there is no
-rule to build the missing file.
+To run CEDS with the Makefile, you will need to install `Make`.
 
 ===== Installing Make on OS X
 
@@ -85,38 +204,50 @@ TIP: Make can also be installed with the HomeBrew command `brew install make`.
 
 ===== Installing Make on Windows
 
-There are a number of options for running a Makefile in Windows. The `make` functionality is not native to the Windows operating system, so it must be downloaded. Some options for installing Make are:
-
-* link:https://cygwin.com/install.html[Cygwin]
-** During the installation of Cygwin make sure to specify that you would like Make as well. On the Select Packages screen, under `All->Devel`, ensure that the Bin box is checked for the file labeled `make: the GNU version of the ‘make’ utility`. Src is not necessary.
-
-TIP: Installing Cygwin also gives the option to install other command line tools as well such as R commands like Rscript and R CMD BATCH, gcc functionalities, or command line text editors.
-
-* link:http://gnuwin32.sourceforge.net/packages/make.htm[GnuWin32]:
-** This option will provide the `make` command to the Windows command prompt
-* link:https://www.visualstudio.com/[VisualStudio]
-** This option will provide the `nmake` command to the Windows command prompt
-
 Once `Make` is installed, Makefiles can be run by opening the command prompt, pointing to the location of the Makefile, and entering `make` (or `nmake`).
 
 The commands `Rscript` or `R CMD BATCH` are necessary, as they are used in the Makefile. These commands can also be used in the command line independently to run specified individual scripts, if desired.
 
+There are a number of options for running a Makefile in Windows. The `make` functionality is not native to the Windows operating system, so it must be downloaded. Some options for installing Make are:
+
+====== https://cygwin.com/install.html[Cygwin]
+During the installation of Cygwin make sure to specify that you would like Make as well. On the Select Packages screen, under `All->Devel`, ensure that the Bin box is checked for the file labeled `make: the GNU version of the ‘make’ utility`. Src is not necessary.
+
+TIP: Installing Cygwin also gives the option to install other command line tools as well such as R commands like Rscript and R CMD BATCH, gcc functionalities, or command line text editors.
+
+You will need have to tell Cygwin where the “make” and R are located  (in addition to them beginning specified in the system environment variables) as follows:
+
+. cygstart .bash_profile
+. open the .bash_profile file in notepad
+. Add the paths to the “make" and R commands to the .bash_profile file
+--------------------------------------
+export PATH=$PATH:/cygdrive/c/cygwin64/bin
+export PATH=$PATH:/cygdrive/c/Program\ Files/R/R-3.5.3/bin
+--------------------------------------
+
+====== http://gnuwin32.sourceforge.net/packages/make.htm[GnuWin32]:
+This option will provide the `make` command to the Windows command prompt
+
+====== https://www.visualstudio.com/[VisualStudio]
+This option will provide the `nmake` command to the Windows command prompt
+
 === Running CEDS
-Use link:https://git-scm.com/[git] to download CEDS to a local repository on your system. After making sure all prerequisites are properly installed, run the entire system by simply navigating to the CEDS folder and executing the `make all` command. The Makefile system will detect any changes made and re-build the outputs as necessary. If the system is up to date, it will do nothing.
+Use `git` to download CEDS to a local repository on your system. If not already available on your system you will need to install either a command-line version or a GUI interface such as `sourcetree`. After making sure all prerequisites are properly installed, run the entire system by simply navigating to the CEDS folder and executing the `make all` command. The Makefile system will detect any changes made and re-build the outputs as necessary. If the system is up to date, it will do nothing.
 
 All modules are included in a Makefile in the emissions data system. Running the modules through the Makefile is advantageous because `make` will automatically run only what needs to be run to keep everything properly updated.
 
 CAUTION: Make sure you are in the root CEDS directory containing the `Makefile`. If you are not you will see the error: `No targets specified and no makefile found.  Stop.`
 
-To rerun the entire system use the `make clean-all` command, then the `make` command. This will remove all intermediate outputs and log files, forcing the Makefile system to build the system from the first output file again and running all integrated scripts. For more information on using the Makefile, see link:User_Guide#the-makefile[the User Guide].
+To rerun the entire system use the `make clean-all` command, then the `make` command. This will remove all intermediate outputs and log files, forcing the Makefile system to build the system from the first output file again and running all integrated scripts. If you have made changes to the data processing or input data the `clean-all` command is important to assure accurate processing. For more information on using the Makefile, see <<the-makefile,the makefile section>> of the User Guide.
 
-The make file system can be used to generate emissions in parallel using multiple processor systems. To do this, create a script to first `make activity`, which generates the activity data for all species. Once that script completes successfully, `make` commands for all the individual species can then be run in parallel.
+CEDS is set-up to run in parallel by species. Example shell scripts are in the `exe/PIC-job-scripts` directory that can be modified as needed for your system. Note that `module A`, activity, must be run first, then subsequent species-specific modules can then run in parallel. Note that the `make` file also contains commands for running all species in three parts (`part1, part2, part3`) which can be done manually on any system with multiple processors.
 
-It is also possible to run individual scripts in CEDS without running the whole system. Simply use the `RScript` command from the command line, or open the file you wish to run in an R GUI and run from there. Make sure you are running the script from either the root directory of the system (the __CEDS__ directory, by default), or the __input__ directory.
+It is also possible to run individual scripts in CEDS without running the whole system. Simply use the `RScript` command from the command line, or open the file you wish to run in an R GUI and run from there. Make sure you are running the script from either the root directory of the system (the __CEDS__ directory, by default), or the __input__ directory. But a ` make clean-all` (or a 'make clean' for the relevant species or module) is highly recommended after a code change has been made.
+
+NOTE: `make clean-all` followed by `make` is the only supported method to assure the system will produce accurate results.
 
 == Input Data
 
-The sections below 
 === General Assumptions
 
 ==== Updating The Year Range
@@ -132,11 +263,9 @@ You may need to update BP mapping files if country names in the BP data have cha
 
 Note that the BP data must extend to the latest year specified here. The BP energy statistics only provide consumption by total fuel for the larger countries. More accurate results will be obtained by also updating to the latest version of the IEA energy statistics as described below.
 
-* NOTE: updating the end-year generally will not produce an accurate updated emissions dataset!* This is because to produce an accurate emissions estimate, updated trends for emission factors, and country-level emissions need to also be incorporated.
+Note that just updating the year will simply run the system to a later year using default emission factor pathways. In order to obtain a more accurate result, inventory data should also be updated. Please contact us as noted the gitHub Readme if you are interested in collaborating in updating the CEDS system.
 
 ==== Adding A New Sector
-
-[[adding-new-sectors]]
 CEDS has two types of sectors (set in the file Master_Fuel_Sector_List.xlsx):
 
 *  combustion sectors: Emissions from these sectors use energy data by fuel and sector as driver data. Default emissions are calculated by multiplying an emission factor times fuel consumption (minus an optional control fraction).
@@ -160,9 +289,9 @@ b. The activity type
 c. Units of analysis
 d. Type: comb (combustion) or NC (non-combustion)
 
+[[Energy-Data]]
 === Energy Data
 
-[[energy-data]]
 The core data needed to run the data system is the IEA OECD and non-OECD energy statistics.
 
 ==== Adding or updating the IEA Energy Statistics
@@ -198,14 +327,14 @@ __IEA_years <- 1960:2010__  to __IEA_years <- 1960:2013__.
 The BP energy statistics are used to extend energy consumption and production data to the latest CEDS year. If you use the IEA data from 2015 edition, change the parameter __BP_years <- 2011:2014__ to __BP_years <- 2014__.
 
 - If there are new countries or new country names - the master country list will need to be updated
-__input\mappings\Master_Country_List.csv__. 
+__input\mappings\Master_Country_List.csv__.
 
 - If there are any new fuels these might need to be updated in the master fuel list
 __input\mappings\energy\IEA_product_fuel.csv__.
 
 - If fuels have changed names, this might require changes in other files. Please contact us for assistance. (We will be working to generalize this process.)
 
-===== Adding or updating the IEA Energy Statistics
+===== Adding or updating the IEA Energy Content Data
 
 Similarly, the system also uses net energy content values from the IEA. These also must be exported, with the format provided in the files:  `NonOECD_Conversion_Factors_Full_template.csv`, `NonOECD_Conversion_Factors_template.csv`, `OECD_Conversion_Factors_Full_template.csv`, and `OECD_Conversion_Factors_template.csv`.
 
@@ -215,19 +344,21 @@ In order to more accurately extend process emissions time series, driver data fo
 
 In the first phase of this project, where we are focusing on recent decades, complete, consistent time series estimates exist for most emissions (e.g. EDGAR, FAO, etc.). For this reason, process emissions driver data are not critical to this first phase and most of this data has not been incorporated.
 
-==== User Added Process Emissions
+==== User Added Default Process Emission Data
 The User can add process (non combustion) emissions to CEDS by adding inventory files or instructions for using processed inventory files (from module E) in the intermediate_output folder.
 
 ===== Individual Files
 CSV files with process emissions data may be added to input/default-emissions-data/non-combustion-emissions folder.
-Files should be named with "U.<em>_" followed by a description or identifier. The system will not import files named without the .<em> (example "U.SO2"). Clean commands (executed by the make file) will delete files in the folder with "C."
+Files should be named with "U.<em>_" followed by a description or identifier. The system will not import files named without the .<em> (example "U.SO2"). Clean commands (executed by the make file) will delete files in the folder with "C.", so users should only add files proceeded by a "U.".
+
 Files should be in standard CEDS format with column headings iso-sector-fuel-units-Xyears similar to output emissions and EF files produced by the system. Year columns must be in the format “Xyear” such as X1980 or X2005.
 Files may contain any number of emission years in any order. Script will automatically order years and linearly interpolate between years. This script does not extend emissions to other years outside given data.
+
 Files must contain iso-sector-fuel-units. Entries that are not exact matches for those 4 id columns to entries in CEDS NC_database will not be added.
 The script automatically filters out entries which are not mapped to non combustion sectors (designated by input/mappings/Master_Sector_Fuel_LIst.xlsx) or have “process” as fuel.
 
-===== Select Emissions Inventories from module E
-Data lines from processed inventory files (from module E) in the intermediate_output folder may be adding lines to input/default-emissions-data/non-combustion-emissions/add_inventory_instructions.csv
+===== Select Emission Data From Module E Inventories
+Data lines from processed inventory files (from module E) in the intermediate_output folder can be added to the default dataset by adding lines to `input/default-emissions-data/non-combustion-emissions/add_inventory_instructions.csv`. This is particularly useful (and recommended) when the default process emissions data is too different from the inventory data, resulting in large scaling factors. (This can be diagnosed by examining scaling script diagnostic files.)
 
 Data specified must be
 inv - the name of the inventory file in the intermediate-output file such as E.SO2_EMEP_NFR09_inventory
@@ -357,7 +488,7 @@ that do not correspond to CEDS default aggregate sectors (see "Master_Sector_Lev
 in the input/mappings directory). If so, please see the below subsection "Alternative Mapping File".
 
 ===== Alternative Mapping File: [filename]_sector_map.csv
-If you wish to utilize aggregate sectoral data which does not correspond to CEDS default aggregate 
+If you wish to utilize aggregate sectoral data which does not correspond to CEDS default aggregate
 sectors (see "Master_Sector_Level_map.csv" in the "input/mappings directory"), then you must
 provide an additional sector mapping file. This file name must be listed within the corresponding instructions file
 as an entry under the column heading "sector_map" for each row within the instructions file which will
@@ -500,7 +631,8 @@ within equal priority, more specific data will supersede less specific (more agg
 data; and, all else being equal, older data will supersede newer data. This order
 only matters if more than one dataset will impact the same activity cell.
 
-= CEDS Module Descriptions
+
+== Code Structure and Guide
 The Community Emissions Data System (CEDS) is at its core a selection of R scripts
 and data files linked together by a Makefile. CEDS is flexible to user input.
 Throughout the system are built-in mechanics for automatically identifying
@@ -526,7 +658,7 @@ This documentation provides information module by module. To find instructions
 for a desired change or input, identify the module purpose which best fits the
 aspect of CEDS you will change.
 
-== Module A (Activity Data)
+=== Module A (Activity Data)
 
 Module A runs initial processing on driver data, and creates the total activity driver database.
 
@@ -538,27 +670,27 @@ Module A is unique in CEDS in that it contains no emissions-specific processing.
 It handles activity and driver data, and not emissions or emissions factors.
 Because of this, Module A only needs to be executed once even during a recursive make.
 
-=== Module A.1
+==== Module A.1
 *	Population data is created from UN and HYDE population inputs. Adjustments to
 population data must be made in these inputs or in A1.1.UN_pop_WB_HYDE_extension.R.
 *	A.1* contains other driver scripts dependent on only population (biomass dataset,
   pre-processing of IEA energy data, coal heat content). Pre-processing emissions-nonspecific
   scripts can be added to this section.
 
-=== Module A.2
+==== Module A.2
 *	Module A.2 handles specific adjustments to IEA data, including converting to CEDS
 sectors and fuels.
 
-=== Module A.3, A.4
+==== Module A.3, A.4
 *	Modules A.3 and A.4 handle expanding the activity database to include complete
 CEDS specificity and fuel/sector combinations. The results of this section are the
 activity databases A.comb_activity.csv and A.NC_activity_energy.csv, which store
 activity data defaults used throughout CEDS.
 
-=== Module A.5
+==== Module A.5
 *	A.5 is responsible for processing various non-combustion drivers.
 
-=== Specifying combustion vs. non-combustion sectors
+==== Specifying combustion vs. non-combustion sectors
 *	Combustion Energy data is primarily from IEA and BP data (processed in Module A2-A4),
   while non-combustion driver data is from various sources (Module A5).
 *	Combustion or non-combustion sectors are specified in the Master_Fuel_Sector_List.xlsx.
@@ -567,10 +699,10 @@ activity data defaults used throughout CEDS.
   combustion sectors have fuel drivers, while non-combustion sectors have proxy process
   driver data (population, pulp paper production, etc.).
 
-== Module B (Combustion Emission Factors)
+=== Module B (Combustion Emission Factors)
 Module B is responsible for processing combustion emissions factors.
 
-=== Structure
+==== Structure
 Module B executes in 3 steps:
 
 1.	B1.1 creates blank or base-level databases for default emissions factors, activity data, and default emissions (`B1.1.base_...`)
@@ -597,7 +729,7 @@ output files, creating data on control percents, ash content, etc. (most notably
 emissions species SO~2~). Other scripts read in all data files of a certain type,
 which may have been produced earlier in B1.2, or may have been included as defaults.
 
-=== Adding a Processing Script
+==== Adding a Processing Script
 
 Adding a processing script to Module B requires:
 
@@ -614,7 +746,7 @@ if ( em == "BC" || em == "OC" ){
 
 This modular structure means that no changes to the Makefile are needed to add scripts in Module B.
 
-=== Adding Combustion Emissions Factor Data
+==== Adding Combustion Emissions Factor Data
 Raw emissions factors can be directly incorporated into the CEDS emissions factor
 database.
 
@@ -632,16 +764,21 @@ meaningful title for the data and [suffix] is any of the following:
 Files without any of these suffixes, or without the emissions species
 in the file name, are ignored.
 
-=== Output Files
+Files in this directory are processed by species, in alphabetical order.
+Data in files read in later will overwrite data in files read in earlier. This is
+why user files should begin with `U.` so that data in these files will be given
+priority.
+
+==== Output Files
 Module B outputs `B.[em]_comb_EF_db.csv`, a database of combustion emissions
 factors.
 
 Scripts in the "add" section (B1.2) also produce files to the folder `input/default-emissions-data/EF_parameters/`.
 
-== Module C (Non-combustion Emissions)
+=== Module C (Non-combustion Emissions)
 Module C is responsible for processing non-combustion emissions and emissions factors.
 
-=== Structure
+==== Structure
 Module C follows the same three-part structure as Module B:
 
 1.	C1.1 creates blank or base-level databases for default emissions factors, activity
@@ -653,32 +790,41 @@ C1.2 uses a parent script model.
 C1.3 (the “process” group) does not use a parent script model, so adding a process script
 requires editing the Makefile.
 
-=== Adding Non-Combustion Emissions Factors
-Non-combustion emissions factors can be added to Module C without the inclusion of
-a new script.
+==== Adding Non-Combustion Emissions
+Non-combustion emissions can be added to Module C without the inclusion of
+a new script. There are two ways to do this.
 
 Save a dataset as a `.csv` file in the folder `input/non-combustion-emissions` with
 headers indicating iso, fuel, sector, and years of emissions (the data will be in
-wide form — a column for each year). The filename must contain the emissions species.
+wide form — a column for each year). Emissions will be linearly interpolated if
+there are missing years. Emissions extended forward and backward from the years
+supplied with a constant emissions factor. This means that for
+most process emission sectors emissions will be scaled with population. If this
+is not appropriate, it is best
+to supply emissions over the entire modern time period (1060 forward).
 
-=== Adding Non-Combustion Emissions
+The second method to add to the default emissions database is to add lines
+to the `input/non-combustion-emissions/add_inventory_instructions.csv` instruction
+file. This will take data from processed emission outputs and add these, as
+emission factors, to the default emissions database. As above, these will be
+added as constant emission factors before and after the specified years. This
+is a good way to correct for large scaling factors in instances where default
+process emissions data were not a good match for a scaling inventory.
 
-
-
-== Module D (Initialize Emission Database)
+=== Module D (Initialize Emission Database)
 Module D contains a single script for initializing emissions databases based on driver
 and activity data calculated in modules A through C.
 It is relatively inflexible and is meant to bridge emissions factors + drivers and emissions.
 It calculates emissions, creating a default that will be scaled and extended by modules F and H.
 
-== Module E (Pre-process Emission Inventory Data)
+=== Module E (Pre-process Emission Inventory Data)
 Module E processes emissions inventories. Each script is tailored to its particular
 inventory. Each script outputs a processed form of the raw inventory made compatible
 for CEDS analysis.
 
 Module E is typically executed immediately after Module A.
 
-=== Scripts
+==== Scripts
 Typically, Module E scripts have three sections.
 
 * The first defines inventory-specific parameters: file paths, year ranges, etc.
@@ -689,7 +835,7 @@ format (wide-form, iso tags) but does not map to CEDS sectors or fuels.
 Module E scripts diverge from this format when further data processing
 is required to make scripts in standard form.
 
-=== Adding an Inventory Processing Script
+==== Adding an Inventory Processing Script
 
 *	Add raw input files to `input/emissions-inventories/`
 *	Add a processing script to the `module-E/` folder
@@ -705,13 +851,13 @@ $(MED_OUT)/E.$(EM)_myinventory.csv : \
 This code indicates that “module-E/E.myinventory_emissions.R” needs to be executed as an
 Rscript, and that it will produce the output file E.[em]_myinventory.csv.
 
-== Module F (Inventory Scaling)
+=== Module F (Inventory Scaling)
 The purpose of Module F is to scale subsets of CEDS emissions data to the emissions
 data reported in other inventories. In doing so, CEDS reinforces its accuracy at
 an aggregate level while retaining the specificity of CEDS fuels, sectors and isos that
 distinguish the model from the scaling inventories.
 
-=== Structure of Execution
+==== Structure of Execution
 Module F consists of:
 
 * A header file, `emissions_scaling_functions.R`
@@ -731,7 +877,7 @@ Scaling the same region more than once will overwrite the earlier scaled values.
 This means that the order of the scaling scripts is important, and inventories with
 greater accuracy should be included later to avoid being overwritten by a less accurate inventory.
 
-=== Structure of Scripts
+==== Structure of Scripts
 
 Each Scaling script has a similar structure:
 
@@ -751,19 +897,22 @@ Section 1 – 1.5 are unique to each inventory used for scaling. Sections 0,
 2-5 can be identical for all scaling scripts, unless the user would like to define
 different default options in Section 4 to create scaling factors with the function “F.scaling”.
 
-=== Required Files
+==== Required Files
 
 1. *Inventory* files can be excel sheets that are imported and processed to standard
 format within the scaling routine (ex. Canada), or imported and processes within
 Module E (ex. UNFCCC). By section 2, inventory data must be in standard form
 with iso, CEDS sector/fuel (or both) columns and years in Xyear format.
-2. *Mapping* files define how to relate scaling inventory and CEDS default data
+2. *Instruction* files define how to relate scaling inventory and CEDS default data
 through scaling sectors or scaling fuels, as well iso-sector-fuel specific options
-for scaling routines. Mapping file templates for the 3 possible scaling methods
-(sector, fuel, both) are in the documentation file. Mapping files must be xlsx
-spreadsheet with 3 sheets named ‘map’, ’method’, and ‘year’ and located in the
-`CEDS/input/mappings/scaling` folder.
-** The “map” sheet relates the inventory data to the CEDS data by scaling method:
+for scaling routines. Instruction files must be .csv format and located in the
+`CEDS/input/mappings/scaling` folder. A mapping instruction file must be provided,
+and “method”, and “year” instructions can optionally be provided if needed. The
+name of the “mapping” instruction is is specified as follows:
+`<inventory_name>_scaling_mapping<_extra_information>.csv`
+(for example “EMEP_NFR09_scaling_mapping_SO2.csv”). For  “method” and “year” files
+`_extra_information` is `_mapping` or `_year` respectively.
+** The “mapping” instructions relate the inventory data to the CEDS data by scaling method:
 either fuel, sector or both. It relates the inventory sector/fuel to the scaling
 sector/fuel and the scaling sector/fuel to CEDS sector/fuel. For example using
 the sector scaling method, the `inv_sector` column maps to the `scaling_sector` column,
@@ -771,10 +920,11 @@ and the `ceds_sector` column maps to the `scaling_sector` column, but the `inv_s
 column does not map to the `ceds_sector` column. Entries on the same row in the
 `inv_sector` and `ceds_sector` columns have no meaning. Inventory sectors/fuels or
 CEDS sectors/fuels should only be mapped to one scaling sector (although multiple
-sectors/fuels can be mapped to one scaling sector). If an inventory or CEDS
+inventory or CEDS sectors/fuels can be mapped to one scaling sector). If an inventory or CEDS
 sector/fuel is mapped to more than one scaling sector/fuel, the system will
 match to the first pair in the data frame. The selected scaling sectors/fuels are
-applied to all countries in the inventory. An example map sheet:
+applied to all countries in the inventory. An example section from a mapping file
+is shown below:
 +
 |=======
 |inv_sector	|scaling_sector	|ceds_sector|	Notes
@@ -785,16 +935,16 @@ applied to all countries in the inventory. An example map sheet:
 |=======
 
 
-** The “method” sheet defines interpolation and extrapolation methods for handling
+** The optional “method” file defines interpolation and extrapolation methods for handling
 data if they differ from the default. The `F.scaling` function is used to execute
-the instructions in this sheet. Method sheet columns:
-*** iso: can be "all" or specific isos
-*** scaling_sector: cannot be "all". Must be specified for each sector.
-*** other: [[[[[[[[[ I DON'T KNOW WHAT OTHER DOES ]]]]]]]]]
+the instructions in this file. Method file columns include:
+*** iso: can be specified "all" (meaning all CEDS isos) or specific isos
+*** scaling_sector: cannot be "all". This must be specified for each sector that departs from the default method.
+*** other: space for an additional parameter if needed by specified method (see linear_1 example below)
 *** pre_ext_method: how the data will be extended backward in time from its beginning
-*** interp_method: how internal holes in data will be filled
+*** interp_method: how internal holes (missing years) in inventory data will be filled. The default is that emission factors are linearly interpolated between inventory years.
 *** post_ext_method: how the data will be extended forward in time from its end
-*** An example method sheet:
+*** An example selection from a method file is shown below:
 +
 |===
 |iso	|scaling_sector	|other	|pre_ext_method	|interp_method	|post_ext_method
@@ -805,37 +955,37 @@ the instructions in this sheet. Method sheet columns:
 |twn|	rail|	1999	|linear_1	|linear	| constant
 |===
 
-*** Extension methods:
+*** Extension methods include:
 +
 |===
 | method | description | valid columns
 | constant | use the edge scaling factor constantly across all extension years | all
 | linear | extend the scaling factor trend linearly | all
-| linear_1 | linearly extend the scaling factor to reach a value of 1 in the final extension year |
+| linear_1 | linearly extend the scaling factor to reach a value of 1 in either, the final extension year (post_ext_method) or the year specified in Other column (pre_ext_method). |
 post_ext_method, pre_ext_method
 |===
 
-** The "year" sheet defines the year extent of the processes defined in the "method" sheet.
+** The optional "year" file  defines the year extent of the scaling process.
 It allows the user to extend scaling factor to different years for individual iso-sector/fuels.
-It follows a similar structure to the "method" sheet with these columns:
+It follows a similar structure to the "method" file with these columns:
 *** iso: can be "all" or specific isos
 *** scaling_sector: cannot be "all". Must be specified for each sector.
 *** pre_ext_year: The year in which the scaling data will begin (after extension, if necessary)
 *** post_ext_year: The year in which the scaling data will end (after extension, if necessary)
 
-=== Defined Variables
+==== Defined Variables
 The following variables must be defined in Section 1 of any scaling script in order
 to use the modular Sections 2-5.
 
 * `inventory_data_file` - the name of the inventory file, without the extension
-* `inv_data_folder` - name of the path to the folder the inventory file is in, from domainmapping.csv (usually "EM_INV" for `emissions-inventories/`)
+* `inv_data_folder` - name of the path to the folder the inventory file is in, from domainmapping.csv (usually "EM_INV" for the `CEDS/input/emissions-inventories/` directory)
 * `sector_fuel_mapping` - the name of the inventory mapping file, without the extension
 * `mapping_method` - mapping method. Must be "sector", "fuel", or "both"
 * `inv_name` - name of the inventory (for labeling diagnostic/intermediate output, not for reading input files)
 * `region` - iso countries included in the inventory
 * `inv_years` - years covered by the inventory
 
-=== Scaling Functions
+==== Scaling Functions
 The following functions are used throughout Module F. They are defined in
 `code/parameters/emissions_scaling_functions`
 
@@ -867,9 +1017,9 @@ replaces scaling factors if too small or too large.
 Parameters:
 
 ** `ext_start_year` - Year to extend scaling factors back to. Defaults to global
-environment variable ‘start_year’ (1960)
+environment variable ‘start_year’ (currently 1960)
 ** `ext_end_year` - Year to extend scaling factors forward to. Defaults to global
-environment variable ‘end_year’ (2014)
+environment variable ‘end_year’ (defined in `code/parameters/common_data.R`)
 ** `interp_default` - Default interpolation method for scaling factors within the
 inventory years. Either ‘interpolation’ or ‘constant’. Defaults to linear interpolation.
 ** `pre_ext_default` - Default extrapolation method for pre inventory years. Either
@@ -879,7 +1029,7 @@ inventory years. Either ‘interpolation’ or ‘constant’. Defaults to linea
 ** `replacement_method` - Either 'none' or ‘replace’. If ‘replace’ then function
 checks scaling factors and replaces values above and below the threshold defined
 by `max_scaling_factor`.
-** `max_scaling_factor` - If replacement method == ‘replace,’ Scaling factors greater
+** `max_scaling_factor` - If replacement method is ‘replace,’ Scaling factors greater
 than max_scaling_factor and less than 1/`max_scaling_factor` are replaced by `replacement_scaling_factor`
 or 1/`replacement_scaling_factor`, respectively.
 ** `replacement_scaling_factor` - value to replace too large scaling factors with.
@@ -893,7 +1043,7 @@ Applies scaling factors to CEDS default data. Creates scaled EF and scaled emiss
 +
 Writes scaled emissions factors to intermediate output folder.
 
-=== Value Metadata
+==== Value Metadata
 
 Module F tracks scaling by collecting scaling value metadata.
 The script `global_settings.R` contains a boolean switch, `Write_value_metadata`;
@@ -907,7 +1057,7 @@ Two diagnostic pieces of code, `code/diagnostic/Create_Val_Metadata_Heatmap.R`
 and `code/diagnostic/Create_Master_Val_Meta_Heatmap.R`, provide functions for
 analyzing and displaying graphically trends in the value metadata.
 
-=== Adding A New Inventory
+==== Adding A New Inventory
 
 Adding a new inventory can be done in the following steps:
 
@@ -915,23 +1065,14 @@ Adding a new inventory can be done in the following steps:
 * Update the Makefile to reflect the new Module E script and associated dependencies
 * Add a Module F scaling script. This can be done with minor changes to an existing Module F scaling script.
 * Add a Module F sector mapping file for that inventory (referenced from within the new scaling script)
-* Add the new scaling script to the master Module F script ```F1.inventory_scaling.R```
+* Add the new scaling script to the master Module F script ```F1.inventory_scaling.R``` for the relevant emission species.
 
-=== Interpreting Results
+=== Module G (Gridding)
 
-Note that final emission results for a country may not equal inventory results for a number of reasons.
-
-* Not all sectors in CEDS are necessarily scaled to a particular inventory. Some inventories, for example, may not contain all process emissions sectors. Many country inventories may not contain international aviation or shipping emissions.
-* Note that module H scripts may contain instructions to overwrite particular emissions by default values.
-* Scaling routines are set-up not to scale emissions to extreme values (currently more than a factor of 100) 
- 
-== Module G (Gridding)
-
-[[gridding-section]]
 Module G handles gridding, the process by which spatial distributions of CEDS final
 emissions are calculated.
 
-=== Structure
+==== Structure
 Module G is composed of three main sections. Each section executes 4 scripts.
 Scripts are executed sequentially; no parent script is used. Twelve grids are created
 for each year (monthly emissions, incorporating seasonality) from 1750-2014, for
@@ -940,7 +1081,7 @@ each emissions species and sector.
 The three main sections are:
 
 1. G1 creates yearly spatial grids. Each netCDF file contains 12 months and the sectors appropriate for that section. (These temporary files are stored at `intermediate-output/gridded-emissions`)
-2. G2 chunks these grids in 50-year groups. These aggregated emission files are the final gridded output and can be found at `final-emissions/gridded-emissions`. 
+2. G2 chunks these grids in 50-year groups. These aggregated emission files are the final gridded output and can be found at `final-emissions/gridded-emissions`.
 3. G3 creates grids and chunks for Methane. Methane is treated separately since the CEDS release data only produced Methane emissions for recent decades. A separate, approximate, extension is provided as supplemental data.
 
 Each section has four scripts; these each handle a different type of input data.
@@ -953,13 +1094,13 @@ handle each emissions species and each sector.
 aircraft emissions have 25 levels of gridding corresponding to different altitudes.
 4. G*.4 produces gridded emissions from solid biofuels. (Note that these are already included in the aggregate emission files, but are broken out at the request of users.)
 
-=== General Methodology
+==== General Methodology
 Spatial distributions are generated by applying CEDS final emissions to normalized country-level
 spatial proxy data. Spatial proxies are chosen for each gridding sector, emissions
-species, and year in `input/gridding/gridding-mappings/proxy_mapping.csv`.
+species, and year in `input/gridding/gridding-mappings/proxy_mapping.csv`. The CEDS gridding routines are described in https://www.geosci-model-dev.net/13/461/2020/gmd-13-461-2020.html[Feng et al. (2019)].
 
-=== Use Instructions
-Emissions by country, sector, fuel must first be generated by running the CEDS system. 
+==== Use Instructions
+Emissions by country, sector, fuel must first be generated by running the CEDS system.
 
 In order to produce gridded emissions, the gridded proxy data must be obtained from zenodo through https://doi.org/10.5281/zenodo.3249323[this link].
 
@@ -976,7 +1117,9 @@ Gridded emissions can then be produced using the makefile system, for example `m
 
 to reflect their project and contact information.
 
-'''
+
+===== Run Gridding via Command Line
+
 
 For some purposes it may be useful to run the gridding commands individually, such as:
 
@@ -990,37 +1133,62 @@ to aggregate emissions into 50-year chunks.
 
 Specific commands for other emissions can be found in the `Makefile`.
 
-Note that the gridding routines, when run directly as indicated above, can be used to map user generated data to spatial grids, even using input data generated outside of CEDS, if the data is provided in the form outlined in:
+Note that the gridding routines, when run directly as indicated above, can be used to map user generated data to spatial grids, even using input data generated outside of CEDS. To do this first provide the user-generated data as indicated in the following template:
 
 	`intermediate-output/XX_total_CEDS_emissions_template.csv`
 
-== Module H (Historical Extension)
+Most of the gridding routines use summary data, which will need to be generated by running:
+
+	`Rscript code/module-S/S1.1.write_summary_data.R BC  --nosave --no-restore`
+
+If providing user-edited information do not use the makefile system, as this may overwrite the user-supplied emissions information, and instead use the gridding commands directly as described above.
+
+===== Changing Gridding Years
+The years used for producing the annual grid files and the chunked grid files are set separately.
+
+In the 1. G*.1 files, the year range for gridding is set by the end_year and end_year functions in the `gridding_initialize` function call, which is near the beginning of each gridding script.
+
+The range of years used for chunking, and the length of each chunk, are set in the `chunk_emissions` function (in `nc_generation_functions.R`). The settings here will be used for chunking operations for all emissions.
+
+==== Gridding Diagnostics
+
+The diagnostic data generated by the gridding routines includes:
+
+* The metadata within each gridded emissions netCDF file contains a global attribute `global_total_emission` that contains a value equal to total global emissions for one or more years.
+* A .csv file with a global checksum values equal to global emissions for each final gridding sector and year is also generated. The chunking routines generate a consolidated .csv file with checksum values for all years in each chunked file.
+* For each species the file: `diagnostic-output/G.XX_bulk_emissions_checksum_comparison_diff.csv` that shows the absolute difference between the sectoral checksum value as summed from the gridded emissions and as summed from the final emissions files. The same data is written as `..._per` in terms of percentage differences. Some differences are expected but if these numbers are large then there is some more fundamental problem with the gridding system that should be fixed.
+
+NetCDF files with total emissions (summed across all sectors other than aircraft) are provided for convenience (both monthly and summed across months) here:
+
+ `diagnostic-output/total-emissions-grids`
+
+=== Module H (Historical Extension)
 
 Module H is responsible for the extension of CEDS data from 1960 back to 1750. This
 documentation corresponds to the planned restructuring of Module H conducted in July 2017
 and may not correspond to the code yet.
 
-=== Default extension
+==== Default extension
 
 CEDS activity is extended using CDIAC trends, which hold information per aggregate
 fuel and country.
 
 
 
-=== Supplemental Combustion Activity Data
+==== Supplemental Combustion Activity Data
 
 Module H contains modular scripts for including user-specified activity data for
 combustion sectors in order to allow the flexible addition of specific reliable datasets.
 
 For in-depth instructions on including this data see the User Guide.
 
-== Module S (Summary Data Processing)
+=== Module S (Summary Data Processing)
 
 Module S conducts final processing and summary procedures. This is the last Module
 in the CEDS system. Its input is `intermediate-output/[em]_total_CEDS_emissions.csv`
 and its output is a series of final emissions breakdowns and summaries, notably
 
-=== Code Structure
+==== Code Structure
 
 The main body of Module S is contained in a single script, `S1.1.write_summary_data.R`.
 
@@ -1052,7 +1220,7 @@ non-residential emissions.
 ** It also produces graphical comparisons of the same data.
 
 
-=== CEDS Final Outputs
+==== CEDS Final Outputs
 Module S produces the following summary files:
 
 * All bunker (international aviation and shipping) emissions, `S.[em]_bunker_emissions.csv`
@@ -1078,7 +1246,36 @@ are produced, if there is relevant data.
 `CEDS_[em]_emissions_by_country_sector_comparison`
 
 
-== The Parameters Folder
+[[the-makefile]]
+=== The Makefile
+
+CEDS is executed using a makefile system. A single file, called the Makefile and
+saved in the main CEDS folder, contains instructions for the execution of the entire
+CEDS system.
+
+The Makefile is execute on the command line of your choice using the command
+`make *` where * is a valid command line argument.
+
+Some Makefile execution commands:
+[cols="33%, 66%"]
+|=======
+| `make all` | Executes a run of CEDS for each valid emissions species except CH4
+| `make CO2-emissions` | Executes CEDS for emissions species CO2, or any other specified emissions species (generic `make [em]-emissions`)
+| `make clean-all` | Deletes all intermediate, diagnostic, and final output files
+| `make clean-modB`| Deletes all files output by Module B (valid for all modules)
+| `make clean-CO2` | Deletes all intermediate files relating to CO2
+|=======
+
+The Makefile is made up of "Code blocks". Each code block is headed by the output
+file that will be created, and is followed by all of the input files and scripts
+required to create that file. Most code blocks will include an indicator that one or more
+Rscripts should be executed.
+
+If an input file is missing, or if an Rscript fails to create an intermediate file
+needed by another script, the Makefile will throw an error, saying that there is no
+rule to build the missing file.
+
+=== The Parameters Folder
 
 The CEDS code contains a "parameters" folder. This folder stores header files. These
 files are sourced at the beginning of some scripts to load functions and global data.
@@ -1105,15 +1302,42 @@ The files in this folder are as followed:
 |======
 
 
-== The Diagnostic Folder
+=== The Diagnostic Folder
 The CEDS code contains a "diagnostic" folder. This folder stores scripts used for
 processing graphics and figures for publication. It also contains comparison scripts
 that report how CEDS outputs compare to specific emissions inventories.
 
-
 == Troubleshooting Odd Results
 ==== Results ordered differently
-CEDS should produce the same results when running on different machines or versions of R. It is possible, however, that the order of the results will differ when using an older version of R. Recent versions of R have changed the order that `base::merge` combines two data frames, which will produce final results in a different order, but with equal values.
+CEDS should produce the same results when running on different machines or versions of R. We have experienced, however, that the order of the results will differ when using different versions of R. Different versions of R, for example, have different behavior for the order that `base::merge` combines two data frames, which will produce final results in a different order, but with equal values.
 
-==== Packages masking objects
-When adding new scripts to CEDS, make sure to correctly scope functions from any packages you are using. For example, `plyr` and `dplyr` contain many functions with the same name but different functionality. You cannot count on CEDS to load packages in the order that you want and will get errors or wrong results if you make that assumption.
+==== Packages masking functions
+When adding new scripts to CEDS, make sure to correctly scope functions from any packages you are using. For example, `plyr` and `dplyr` contain many functions with the same name but different functionality. You cannot count on CEDS to load packages in the order that you want and will get errors or wrong results if you make that assumption. The best practice is to scope functions when used to assure the desired version will be used (e.g., `dplyr::mutate(...)`)
+
+==== Errors reading in new .csv files
+While it is convenient to create .csv files using Microsoft Excel, it is also easy to create files that have extra columns or extraneous characters. If you encounter errors reading in a user created .csv file it can be useful to open the file in a text editor to check formatting.
+
+Note that if there are some blank columns in one row but not another you will get an error such as this:
+
+```
+Error in read.table(file = file, header = header, sep = sep, quote = quote,  :
+  more columns than column names
+```
+
+Cleaning up the .csv file will correct this error.
+
+
+==== Machine Specific Errors in DFs Due To BOM Text File Encoding
+
+Most machines will read UTF encoded text files ok, but we have found that some systems will error if text files are encoded with a https://simple.wikipedia.org/wiki/Byte_order_mark[Byte Order Mark (BOM)]. In these cases you might get a machine specific error such as the following:
+
+```
+Error in `[.data.frame`(exten_df, , c("iso", "sector", "fuel")) :
+  undefined columns selected
+```
+
+If you were to look at the dataframe `exten_df` in a debugger (such as by using the R  `browser()` command) you will see that the first column name shows up as `...iso` which is indicating that a hidden character is part of this column name.
+
+The solution for the BOM issue is to edit the file to have plain `UTF-8` encoding without a BOM. You can try Microsoft Excel - we've found that this will sometimes show this in a way that can be edited out. BBEdit for mac OSX also allows you to change the text encoding type.
+
+This type of problem can show up in any column if there is a hidden character in the text. These types of errors are difficult to debug since the hidden characters will not display in many cases in editors. But the issue will always be apparent when looking at the data frame in an R debugger since the problematic name will show up as containing `...` in addition to the visible text.

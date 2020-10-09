@@ -1,11 +1,10 @@
 = Supplemental Data and Assumptions
 :toc:
+:toclevels: 4
 :icons:
 :numbered:
 
 toc::[]
-
-_Updated versions of this document will be available on the wiki section of the CEDS github page after the fall 2017 public release of the data system at https://github.com/JGCRI/CEDS/._
 
 == Introduction
 The Community Emissions Data System (CEDS) uses a variety of data, from population and energy statistics to emissions inventories and a variety of auxiliary data. The journal paper (Hoesly et al. 2017) provides a general overview of the methodologies and data sources used. This document provides additional detail on methods and assumptions used for production of the CEDS MIP6 historical emissions data release.
@@ -168,6 +167,33 @@ Afghanistan, Bhutan, Cook Islands, Fiji, Federated States of Micronesia, Kiribat
 
 The same sectoral split for CEDS aggregate fuel is used for all countries within each of these aggregate regions.
 
+==== Total Primary Fuel Use and Other Transformation Fuels
+Emissions from the combustion of fuels are calculated from country, fuel, and sector specific emission factors and fuel use (for both primary and secondary fuels). Fuel use is derived from the IEA energy statistics, and other sources as described in Section XX. Mapping between IEA product and flows and CEDS sectors and fuels are available in other sections of the documentation. Combustion sectors include 1A1 – 1A5, with the exception of 1A1bc_Other-feedstocks and 1A1bc_Other-transformation. In this rest of this section, the term “combustion sectors” does not include the 1A1bc sectors while the phrase “1A1 – 1A5” does include the other transformation and feedstock sectors.
+
+These two sectors are largely accounting sectors for tracking fuel use and are not used when calculating emissions. 1A1bc_Other-feedstocks includes the use of fossil fuels or biomass that are not combusted. These values are derived directly from the IEA data. While fuel use are tracked, there are no emissions associated with this sector as these fuels are not combusted. 1A1bc_Other-transformation includes the primary fossil fuels combusted in the process of transforming primary fuel to secondary fuel. This sector does not include the secondary fuel output of this process. For example, coal coke is tracked as coal coke fuel use in the sectors where it is combusted. No secondary fuels are included in the other transformation sector. While this fuel use is meticulously tracked, the fuel use is not used to calculate emission for this sector. This sector is functionally treated more as a “non-combustion” or “process” sector, similar to chemical production or waste sectors and final emissions are matched to EDGAR emissions.
+
+IEA data is aggregated to CEDS fuels and sectors such that for each aggregate primary fuel (coal, petroleum, and natural gas) the IEA total domestic supply of the primary fuel is equal to the sum of all CEDS combustion sectors and other transformation sectors for both primary and secondary fuels.
+
+IEA Dom Supply(Primary Fuel) = ∑ CEDS Sectors 1A1-1A5 (Primary and Secondary Fuels)
+
+Specifically, for coal types:
+
+IEA Dom Supply(Brown Coal) = ∑ CEDS Sectors 1A1-1A5 (Brown Coal)
+
+IEA Dom Supply(Hard Coal) = ∑ CEDS Sectors 1A1-1A5 (Hard Coal+Coal Coke)
+
+1A1bc_Other-transformation is calculated as the differences of IEA total domestic supply and CEDS combusted fuel (primary and secondary). Other transformation fuel use is calculated for hard and brown coal separately, but only calculated for aggregate petroleum. We assume that coal coke is created from only hard coal, and that now brown coal is used in the transformation process. We do not attempt to disaggregate petroleum other transformation fuel use into disaggregate petroleum fuels. Equations for calculating other transformation coal use are shown below.
+
+1A1bc-Other transformation (Brown Coal) = IEA Dom Supply (Brown Coal) - ∑ Combustion Sectors (Brown Coal)
+
+1A1bc-Other transformation (Hard Coal) = IEA Dom Supply (Hard Coal) - ∑ Combustion Sectors (Hard Coal+Coal Coke)
+
+==== Changes to IEA data
+
+Note that the CEDS system allows the user to add corrections to specific elements of the IEA data. This can be useful to adjust for discontinuities or errors in the IEA data. These corrections are located in the `input/energy/energy-data-adjustment` folder.
+
+There is a second, more flexible, method available for for users to add additional energy data to CEDS as described in the *User-Added Energy Data* section below.
+
 === BP Energy Statistics
 BP energy statistics are used to extend the IEA energy data up to the most recent full year contained in the BP statistics. For each BP country and region, CEDS total consumption (default from IEA) for each fossil fuel category (coal, petroleum, and natural gas) is scaled by fuel. This extends the IEA energy statistics so that total fossil-fuel consumption is increased or decreased following the BP trend. The sectoral composition of consumption is not changed.
 
@@ -178,6 +204,22 @@ Country splits before 1990 within the FSU are held constant, with adjustments fo
 
 === Earlier Fossil Energy Consumption
 For years before IEA data are available, total coal, gas, and petroleum energy consumption was extrapolated back in time using CDIAC CO~2~ emissions, corrected to better match historical consumption estimates (Andres et al. 1999 from 1751 to 1950, UN after 1950). 1750 values were taken to be equal to 1751 values. Sector splits were taken from IEA data (after 1960 for OECD countries, and 1971 for other countries), and these were extrapolated back in time such that the sector splits were equal to the SPEW model (Bond et al. 2007) splits by 1900.
+
+=== User-Added Energy Data
+CEDS also includes an option to incorporate exogenous sources of energy data. While this is particularly useful for earlier years where detailed data is not available, this mechanism can be used for any year. The procedure for this mechanism is described in the CEDS Wiki User_Guide https://github.com/JGCRI/CEDS/wiki/User_Guide.
+
+As of January 2020, historical data for coal consumption has been added for the United States (1949 - 2014), the United Kingdom (1923	- 1959), and Germany (hard coal: 1860 - 1945; brown coal: 1860 - 1974). The United States and United Kingdom data are available by broad sector. The sectoral distribution of these data differ somewhat from the IEA data, particularly for the residential sector. The reason for this is not known, but it could represent a different definition of each sector. For these countries, therefore, the sectoral definitions at this level are consistent with these country data instead of the IEA. While this perhaps results in some inconsistency in sectoral definitions between countries, this change confers the advantage of temporal consistency over time for these countries and more accurate sectoral divisions over time before availability of the IEA energy statistics.
+
+==== Replacement of IEA U.S. coal consumption data with EIA data
+The changes to the sectoral distribution of coal consumption in the United States are particularly significant. EIA data was found to have more consistent sectoral definitions over time than the IEA data. For this reason, the CEDS system replaces default values with EIA coal consumption data via its user-defined energy capabilities. An example of the consistency gain from incorporating EIA coal consumption data can be seen by observing the change in coal consumption from 1966 to 1967 and then from 1967 to 1968 from both data sources:
+
+* Within CEDS default (IEA) data electric power coal consumption drops by roughly 19,000 kt from 1966 to 1967, and then increases by roughly 20,000 kt from 1967 to 1968.
+* EIA data on the other hand shows coal consumption increasing steadily from 1966 to 1967 and from 1967 to 1968.
+
+It should additionally be noted that while total coal consumption is roughly equivalent between CEDS default data and EIA data there are sectoral definitional differences between the two sources of data that could not be reconciled. For instance, in 2001:
+
+* Total coal consumption is 961,935 kt within CEDS default data and 961,747 kt within EIA data.
+* Yet, CEDS default data has about 16,700 kt less coal consumed in the electric power sector than EIA data, and about 16,900 kt more coal consumed in the industrial sector than EIA data.
 
 === Biomass
 Statistics for biomass use are uncertain and inconsistent over time. Given its importance for a number of emission species, we focused on residential biomass consumption. For this project we merged a number of data sources to construct a biomass consumption time series. The primary datasets used are the IEA energy statistics and a historical reconstruction described in Fernandes et al. 2007. The principles behind the construction of the time series are:
