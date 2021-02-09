@@ -2,9 +2,22 @@
 
 DOI (any CEDS release): 10.5281/zenodo.3592072
 
-_The DOI above will resolve to the latest release_
+_The DOI above will resolve to the latest CEDS data system release_
 
-Last update: Dec 28 2020
+Last update: Feb 08 2021
+
+=== System Release: February 05, 2020 (CEDS v_2021-02-05)
+Release of CEDS code and input data. Updates include:
+
+* UNFCCC Annex I (CH4, N2O, CO2), Australia, and South Korea emission inventory data
+* Scaling mappings and methods for improved consistency over time
+* Historical USA energy time series and sectoral split
+* Improved BC/OC industrial emissions in China
+* Lower residential biomass consumption for Ethiopia and Nigeria based on UN data
+* Added BC/OC from fossil fuel fires from EDGAR
+* BC/OC emissions from road sector now scaled to most country inventories
+* Updated satellite estimates of SO2 from petroleum processes
+* Various data and code updates
 
 === Code-Release: December 28, 2020 (CEDS v_2020-12-28)
 
@@ -14,7 +27,7 @@ Updates CH4 and CO2 emissions input data.
 * Added N2O as new emission species
 * Added scaling for updated UNFCCC emissions data format for CH4 and N2O
 * Updated RCP back-extension to match 1970 totals
-* Add additional fugitive emissions sectors breaking out oil from natural gas, and splitting natural gas production from distribution. Note that the previous aggregate fugitive oil and gas sector no longer exists. The new sectors are:
+* Add additional fugitive emissions sectors breaking out oil from natural gas, and splitting natural gas production from distribution. Note that the previous aggregate fugitive oil and gas sector no longer exists. (Note that data to allocate emissions between these sectors was not available for all species.) The new sectors are:
 ** 1B2_Fugitive-petr
 ** 1B2b_Fugitive-NG-prod
 ** 1B2b_Fugitive-NG-distr
@@ -25,8 +38,7 @@ Updates CH4 and CO2 emissions input data.
 ** 7C_Indirect-N2O-non-agricultural-NH3
 
 * Update CO2 cement to https://essd.copernicus.org/articles/11/1675/2019/[Andrew (2019)]
-* Add Puerto Rico cement CO2 emissions  (missing from Andrew)
-* Added generalized disagg_iso_with_population function
+* Add Puerto Rico cement CO2 emissions (missing from Andrew)
 * Added crude oil production as driver for fugitive petroleum emissions
 * Other misc changes
 
