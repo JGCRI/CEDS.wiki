@@ -4,9 +4,23 @@ DOI (any CEDS release): 10.5281/zenodo.3592072
 
 _The DOI above will resolve to the latest CEDS data system release_
 
-Last update: Feb 08 2021
+Last update: May 5 2021
 
-=== System Release: February 05, 2020 (CEDS v_2021-02-05)
+=== System Release: May 5, 2021 (CEDS v_2021-04-21)
+Release of CEDS code and input data. Updates include:
+
+* Updated inventory scaling for Australia, Canada, South Korea, and
+Taiwan. Emissions did not change for any other isos.
+* Updated proxy data for gridding to EDGAR 5.0 emission grids.
+BC and OC gridding
+proxies also now from EDGAR. Gridding proxies
+for most sectors vary over time following EDGAR spatial distributions
+within each
+iso.
+* Added capability to produce gridded emissions without emissions from one selected iso
+* This system release corresponds to the v_2021_04_21 version of the data (see main README page)
+
+=== System Release: February 05, 2021 (CEDS v_2021-02-05)
 Release of CEDS code and input data. Updates include:
 
 * UNFCCC Annex I (CH4, N2O, CO2), Australia, and South Korea emission inventory data
