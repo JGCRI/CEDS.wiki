@@ -16,7 +16,7 @@ BC and OC gridding
 proxies also now from EDGAR. Gridding proxies
 for most sectors vary over time following EDGAR spatial distributions
 within each
-iso.
+iso out to 2015.
 * Added a set of line plots for selected cells as a diagnostic of gridding routine function (Examples in Feng et al. 2020)
 * Added capability to produce gridded emissions without emissions from one selected iso
 * This system release corresponds to the v_2021_04_21 version of the data (see main README page)
