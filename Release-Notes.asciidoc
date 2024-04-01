@@ -4,7 +4,12 @@ DOI (any CEDS release): 10.5281/zenodo.3592072
 
 _The DOI above will resolve to the latest CEDS data system release_
 
-Last update: May 5 2021
+Last update: April 1 2024
+
+=== System and Data Release: April 1, 2024 (CEDS v_2024-04-01)
+
+**TBD**
+
 
 === System Release: May 5, 2021 (CEDS v_2021-04-21)
 Release of CEDS code and input data. Updates include:
