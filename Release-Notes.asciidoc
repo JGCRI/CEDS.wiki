@@ -17,6 +17,7 @@ Release of CEDS code and input data. Updates include:
 * Improved flaring emissions extension over recent years using flaring volumes and additional data flaring emissions time series
 * Improved recent year extension of liquid fuel consumption
 * Update shipping fuel sulfur and incorporate new international S content agreements (IMO), adjusted for non-compliance. Shipping activity data updated.
+* Sectoral detail added for metal processing sectors (3 new sectors)
 * Additional detail in emissions, now released by fuel, country, and sector.
 * Numerous country and sector-specific updates.
 
