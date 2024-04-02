@@ -7,9 +7,36 @@ _The DOI above will resolve to the latest CEDS data system release_
 Last update: April 1 2024
 
 === System and Data Release: April 1, 2024 (CEDS v_2024-04-01)
+Release of CEDS code and input data. Updates include:
 
-**TBD**
+**Methodology and Data Updates from Previous Release**
 
+* Update default emissions data to EDGAR v6 (air pollutants to 2018), EDGAR v8 (CH4, N2O to 2022), latest FAO (agriculture CH4 and N2O to 2020), Andrew (CO2 cement to 2022)
+* Updated inventory scaling for Argentina, Australia, Canada, EMEP, Korea, Taiwan, UNFCCC (Annex I GHGs), and United States. 
+* Update to latest OMI/TropOMI composite SO2 point source catalog (through 2022)
+* Improved flaring emissions extension over recent years using flaring volumes and additional data flaring emissions time series
+* Improved recent year extension of liquid fuel consumption
+* Update shipping fuel sulfur and incorporate new international S content agreements (IMO), adjusted for non-compliance. Shipping activity data updated.
+* Additional detail in emissions, now released by fuel, country, and sector.
+* Numerous country and sector-specific updates.
+
+**Major Emission Changes from Previous Release**
+
+* Global emissions continue to decrease over recent years for SO2, OC, BC, CO, NOx, with the largest decrease in SO2. Only modest changes in global NMVOC. 
+* NH3, CH4, N2O, and CO2 emissions are increasing, although CO2 emissions in 2022 were nearly the same as in 2021.
+* Overall lower road transportation emissions for many species in regions without country-level inventories, largely due to lower incomplete combustion emissions, particularly CO and NMVOC, in non-OECD regions in EDGAR v6.
+* Revisions in historical EDGAR estimates result in fairly monotonic increase in CH4 emissions over time
+
+**Known Issues**
+
+* Nigeria and Ethiopia residential biomass emissions, other than BC OC, are likely overestimated in this release .
+* Some SO2 emissions detected by OMI/TropOMI may not be included yet, although these are small overall
+* CO2 process emissions from primary and secondary metal production is currently allocated entirely to the 2C1_Iron-steel-alloy-prod sector. Some of these emissions are from the production of other metals.
+
+Data DOI for this version:
+10.5281/zenodo.10904361
+
+TBD: full "journal style" data citation will be added shortly
 
 === System Release: May 5, 2021 (CEDS v_2021-04-21)
 Release of CEDS code and input data. Updates include:
