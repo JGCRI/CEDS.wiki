@@ -4,7 +4,22 @@ DOI (any CEDS release): 10.5281/zenodo.3592072
 
 _The DOI above will resolve to the latest CEDS data system release_
 
-Last update: April 1 2024
+Last update: July 8, 2024
+
+=== System and Data Release: July 8, 2024 (CEDS v_2024-07-08)
+Release of CEDS code and input data. Updates include:
+
+** Methodology and Data Updates from Previous Release**
+
+* Corrected a historical GBR SO2 discontinuity before 1850 in smelting SO2 emissions
+* Other small historical corrections to smelting SO2 before 1850
+* Small corrections to historical NOx and NH3 emissions
+
+Data DOI for this version:
+10.5281/zenodo.12803197
+
+Gridded files will be available shortly
+TBD: full "journal style" data citation will be added shortly
 
 === System and Data Release: April 1, 2024 (CEDS v_2024-04-01)
 Release of CEDS code and input data. Updates include:
