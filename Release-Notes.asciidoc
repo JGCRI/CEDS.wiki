@@ -4,7 +4,23 @@ DOI (any CEDS release): 10.5281/zenodo.3592072
 
 _The DOI above will resolve to the latest CEDS data system release_
 
-Last update: July 8, 2024
+Last update: March 18, 2025
+
+== System and Data Release: March 18, 2025 (CEDS v_2025-03-18)
+
+** Methodology and Data Updates from Previous Release**
+
+* Update to latest IEA and Energy Institute energy consumption data
+* Update default emissions data to EDGAR v8.1 (air pollutants to 2012), EDGAR_2024_GHG (CH4, N2O to 2023), latest FAO (agriculture CH4 and N2O * to 2022), Andrew (CO2 cement to 2024)
+* Updated inventory data for Australia, Canada, EMEP, UNFCCC (Annex I GHGs), Japan and Korea via HTAPv3.1, and United States.
+* Updated BOCOC scaling via EDGAR for USA, Canada, and larger European and Asian countries for road and building emissions.
+* Update to latest OMI/TropOMI composite SO2 point source catalog (through 2022).
+* Update coal sulfur content and sulfur control in Asia.
+* Adjust historical EF extension to increase low BC/OC EFs to match premodern SPEW values.
+* Correct errant Russian flaring values.
+* Numerous country and sector-specific updates.
+
+Data DOI for this version: 10.5281/zenodo.15059443
 
 === System and Data Release: July 8, 2024 (CEDS v_2024-07-08)
 Release of CEDS code and input data. Updates include:
@@ -18,8 +34,8 @@ Release of CEDS code and input data. Updates include:
 Data DOI for this version:
 10.5281/zenodo.12803197
 
-Gridded files will be available shortly
-TBD: full "journal style" data citation will be added shortly
+Gridded files available vis zenodo:
+https://zenodo.org/records/14145000
 
 === System and Data Release: April 1, 2024 (CEDS v_2024-04-01)
 Release of CEDS code and input data. Updates include:
