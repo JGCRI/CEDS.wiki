@@ -262,6 +262,9 @@ This step produced residential biomass series for 1700-2013.
 ===== Correcting double counting in unspecified biomass
 Reported IEA residential and the unspecified biomass category were sometimes correlated (i.e. one drops as the other rises). For places where residential and unspecified biomass were correlated, an adjustment was made such that the estimated residential biomass value was subtracted from unspecified biomass to avoid double counting.
 
+===== Specific country changes
+A number of more specific corrections to biomass data are made through the _energy-data-adjustment_ drop folder. In many instances there is a sudden drop in IEA reported residential biomass consumption in one year. We assume these are due to the incorporation of new household survey data in that year and that a sudden national drop in residential biomass consumption is unrealistic. In these cases we smoothly interpolate from the new low point back in time, using rural per-capita values, until the per-capita value matches the previous time series. These and other corrections are described in the meta-data file associated with each input.
+
 ==== Known Issues
 One of the main purposes of our processing routine is to smooth out sudden jumps in residential biomass consumption. This is not always possible, however, due to the difficulty in reconciling multiple datasets, discontinuities in the population data used, choices of threshold values, and the inconsistent nature of biomass statistics. Examples of known discontinuities in our final biomass series include: India 1945, Ukraine 1913, Bangladesh 1945, North Korea 1939, South Korea 1949 and 1966. Some of these discontinuities may reflect historical events, while others may be data artifacts. We welcome input from regional experts to improve these time series.
 
