@@ -11,7 +11,7 @@ Last update: March 18, 2025
 ** Methodology and Data Updates from Previous Release**
 
 * Update to latest IEA and Energy Institute energy consumption data
-* Update default emissions data to EDGAR v8.1 (air pollutants to 2012), EDGAR_2024_GHG (CH4, N2O to 2023), latest FAO (agriculture CH4 and N2O * to 2022), Andrew (CO2 cement to 2024)
+* Update default emissions data to EDGAR v8.1 (air pollutants to 2022), EDGAR_2024_GHG (CH4, N2O to 2023), latest FAO (agriculture CH4 and N2O * to 2022), Andrew (CO2 cement to 2024)
 * Updated inventory data for Australia, Canada, EMEP, UNFCCC (Annex I GHGs), Japan and Korea via HTAPv3.1, and United States.
 * Updated BOCOC scaling via EDGAR for USA, Canada, and larger European and Asian countries for road and building emissions.
 * Update to latest OMI/TropOMI composite SO2 point source catalog (through 2022).
